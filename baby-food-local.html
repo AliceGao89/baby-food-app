@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#FF9A76" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="宝宝辅食台" />
+<!-- 本地单文件版：不依赖外部图标 / manifest，双击即可用，也可直接传到手机 -->
+<title>宝宝辅食工作台</title>
+<style>
+  :root{
+    --bg:#FFF6F0;
+    --card:#FFFFFF;
+    --primary:#FF9A76;
+    --primary-dark:#F47B52;
+    --accent:#7BC4A4;
+    --meat:#F2A65A;
+    --veg:#7BC4A4;
+    --staple:#F6C453;
+    --text:#4A4A4A;
+    --muted:#A6A0A0;
+    --line:#F0E6DF;
+    --safe:#7BC4A4;
+    --tested:#FF9A76;
+    --shadow:0 4px 14px rgba(255,154,118,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Helvetica,"Microsoft YaHei",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+  header{
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(135deg,var(--primary),#FFB199);
+    color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;
+    box-shadow:0 2px 10px rgba(244,123,82,.25);
+  }
+  .hd-row{display:flex;justify-content:space-between;align-items:center;}
+  header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.5px;}
+  header p{margin:3px 0 0;font-size:12.5px;opacity:.92;}
+  .hd-age{background:rgba(255,255,255,.25);border-radius:20px;padding:6px 14px;font-size:14px;font-weight:700;backdrop-filter:blur(4px);}
+  main{flex:1;padding:14px 14px 84px;overflow-y:auto;}
+  .tabbar{
+    position:fixed;bottom:0;left:0;right:0;z-index:30;
+    max-width:520px;margin:0 auto;
+    display:flex;background:#fff;border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -2px 12px rgba(0,0,0,.05);
+  }
+  .tab{flex:1;text-align:center;padding:9px 0 7px;color:var(--muted);font-size:11.5px;position:relative;}
+  .tab .ico{font-size:21px;display:block;line-height:1;margin-bottom:2px;}
+  .tab.active{color:var(--primary-dark);font-weight:700;}
+  .tab.active::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:0 0 4px 4px;background:var(--primary);}
+  .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .card h2{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:6px;}
+  .hint{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6;}
+  .pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;font-weight:600;}
+  .pill.staple{background:#FFF3D6;color:#B5851B;}
+  .pill.meat{background:#FDE7D2;color:#C9732B;}
+  .pill.veg{background:#E0F3EA;color:#3F8C68;}
+  .pill.snack{background:#F3E1F7;color:#8E44AD;}
+  .pill.safe{background:#E0F3EA;color:#3F8C68;}
+  .pill.tested{background:#FFE6DA;color:var(--primary-dark);}
+  .pill.cover{background:#EAF4FF;color:#3B7DD8;}
+  .pill.intro{background:#E8F0FF;color:#3B6FD8;}
+  .cat-group{margin-bottom:8px;}
+  .cat-title{font-size:13px;color:var(--muted);font-weight:600;margin:14px 2px 8px;display:flex;justify-content:space-between;align-items:center;}
+  .cat-title small{font-weight:400;font-size:11px;}
+  .food-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .food{
+    border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;
+    background:#fff;font-size:14px;display:flex;flex-direction:column;gap:4px;
+    min-width:96px;flex:1 0 auto;transition:.15s;
+  }
+  .food .name{font-weight:600;display:flex;align-items:center;gap:5px;justify-content:space-between;}
+  .food .sub{font-size:11px;color:var(--muted);display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+  .food.tested{border-color:var(--tested);background:#FFF6F1;}
+  .food.cover{border-color:#BBD7F5;background:#F4F9FF;border-style:dashed;}
+  .food .check{font-size:15px;}
+  .food.untouched:active{transform:scale(.96);}
+  .add-box{display:flex;flex-direction:column;gap:10px;}
+  .add-row{display:flex;gap:8px;flex-wrap:wrap;}
+  input,select{
+    border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;
+    background:#fff;color:var(--text);width:100%;outline:none;
+  }
+  input:focus,select:focus{border-color:var(--primary);}
+  .btn{
+    border:none;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:700;
+    background:var(--primary);color:#fff;width:100%;cursor:pointer;transition:.15s;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn.ghost{background:#fff;color:var(--primary-dark);border:1.5px solid var(--primary);}
+  .btn.small{width:auto;padding:9px 14px;font-size:13px;}
+  .btn.row{display:flex;gap:10px;}
+  .menu-card .date{font-size:13px;color:var(--muted);margin-bottom:12px;}
+  .meal-block{margin-bottom:4px;}
+  .meal-h{font-size:13px;font-weight:700;color:var(--primary-dark);margin:8px 0 2px;padding-left:2px;}
+  .profile-row{display:flex;gap:10px;align-items:stretch;}
+  .profile-row .field{flex:1.3;}
+  .profile-row .field label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;}
+  .profile-row .agebox{flex:1;display:flex;flex-direction:column;justify-content:center;}
+  .menu-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);}
+  .menu-item:last-child{border-bottom:none;}
+  .menu-item .emoji{font-size:30px;width:46px;text-align:center;}
+  .menu-item .info{flex:1;}
+  .menu-item .info .t{font-weight:700;font-size:16px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+  .menu-item .info .n{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;}
+  .dish{background:var(--bg);border-radius:14px;padding:10px 12px;margin-bottom:8px;}
+  .dish-title{font-size:17px;font-weight:800;color:var(--primary-dark);margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .dish-items{padding-left:2px;}
+  .dish.finger{border-left:3px solid var(--staple);}
+  .finger-note{font-style:normal;font-size:11px;color:#B5851B;background:#FFF3D6;border-radius:8px;padding:1px 6px;margin-left:3px;}
+  .section-title{font-size:14px;font-weight:700;margin:4px 0 10px;color:var(--text);}
+  .week-plan{display:flex;flex-direction:column;gap:10px;}
+  .day{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:#fff;}
+  .day .dh{font-weight:700;font-size:13.5px;margin-bottom:7px;color:var(--primary-dark);}
+  .day .dc{font-size:13px;color:var(--text);display:flex;gap:8px;flex-wrap:wrap;}
+  .day .dc span{background:var(--bg);border-radius:9px;padding:3px 9px;}
+  .stats{display:flex;gap:10px;margin-bottom:4px;}
+  .stat{flex:1;text-align:center;background:var(--bg);border-radius:14px;padding:12px 6px;}
+  .stat .num{font-size:22px;font-weight:800;color:var(--primary-dark);}
+  .stat .lab{font-size:12px;color:var(--muted);margin-top:2px;}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:14px;}
+  .empty .big{font-size:40px;margin-bottom:8px;}
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%);
+    background:rgba(74,74,74,.92);color:#fff;padding:10px 18px;border-radius:20px;
+    font-size:13.5px;z-index:50;opacity:0;transition:.25s;pointer-events:none;max-width:80%;
+  }
+  .toast.show{opacity:1;}
+  .lib-cat{margin-bottom:6px;}
+  .lib-head{font-size:13px;font-weight:700;margin:12px 2px 7px;}
+  .lib-items{display:flex;flex-wrap:wrap;gap:7px;}
+  .lib-chip{font-size:13px;padding:6px 11px;border-radius:20px;background:#fff;border:1px solid var(--line);}
+  .lib-chip.t{background:#FFF6F1;border-color:var(--tested);}
+  .lib-chip.c{background:#F4F9FF;border-color:#BBD7F5;}
+  .warn{background:#FFF3D6;color:#9A6B00;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.6;}
+  .conflict{background:#FFEDED;color:#B23A2E;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.6;}
+  .ok{background:#E6F6EC;color:#2E7D4F;border-radius:12px;padding:9px 12px;font-size:13px;margin-bottom:12px;line-height:1.6;}
+  .day-warn{font-size:11.5px;color:#B23A2E;background:#FFEDED;border-radius:8px;padding:5px 8px;margin-top:7px;line-height:1.5;}
+  .conflict-chip{background:#FFEDED;color:#B23A2E;border-radius:9px;padding:3px 9px;font-weight:600;}
+  .foot-note{font-size:11.5px;color:var(--muted);text-align:center;margin:6px 0 0;line-height:1.6;}
+
+  /* 排敏推荐 */
+  .rec-age{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-bottom:12px;}
+  .rec-age .num{font-size:24px;font-weight:800;color:var(--primary-dark);}
+  .rec-bucket{margin-bottom:10px;}
+  .rec-bucket .bh{font-size:13.5px;font-weight:700;color:var(--primary-dark);margin:8px 2px;display:flex;align-items:center;gap:6px;}
+  .rec-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line);}
+  .rec-item:last-child{border-bottom:none;}
+  .rec-item .info{flex:1;min-width:0;}
+  .rec-item .info .t{font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .rec-item .info .n{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;}
+  .rec-item .add{white-space:nowrap;}
+  .btn.mini{padding:8px 12px;font-size:13px;width:auto;}
+
+  /* 加餐 / 手指食物 */
+  .snack-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);}
+  .snack-item:last-child{border-bottom:none;}
+  .snack-item .emoji{font-size:30px;width:46px;text-align:center;}
+  .snack-item .info{flex:1;min-width:0;}
+  .snack-item .info .t{font-weight:700;font-size:16px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+  .snack-item .info .n{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;}
+  .snack-item .ing{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;}
+
+  /* 联网设置 */
+  .data-card input{margin-bottom:10px;}
+  .data-status{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.5;}
+  .data-status b{color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hd-row">
+      <div>
+        <h1>🍓 宝宝辅食台</h1>
+        <p>排敏记录 · 按龄生成菜单</p>
+      </div>
+      <div class="hd-age" id="ageBadge">—</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ① 排敏录入 -->
+    <section id="page-input">
+      <div class="card">
+        <h2>🥄 录入已排敏辅食</h2>
+        <p class="hint">点击食物即可标记为「已排敏」。同一科属的其他食物会<b>自动视为无需排敏</b>（如排敏了西兰花，菜花、白菜等同科属即安全）。</p>
+        <div id="foodGroups"></div>
+      </div>
+      <div class="card">
+        <h2>📚 我的安全辅食库</h2>
+        <p class="hint">以下为判定「可吃」的辅食：含你直接排敏的，以及同科属自动覆盖的。</p>
+        <div class="stats" id="libStats"></div>
+        <details style="margin-top:8px">
+          <summary style="font-size:13px;color:var(--muted);cursor:pointer;padding:4px 0">展开查看各类明细 ▾</summary>
+          <div id="libGroups" style="margin-top:6px"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ⑤ 设置 -->
+    <section id="page-settings" style="display:none">
+      <div class="card">
+        <h2>➕ 添加自定义辅食</h2>
+        <div class="add-box">
+          <input id="newName" placeholder="食物名称，如：芦笋" />
+          <div class="add-row">
+            <select id="newType" style="flex:1">
+              <option value="staple">主食</option>
+              <option value="meat">肉/蛋白</option>
+              <option value="veg">菜</option>
+              <option value="snack">加餐</option>
+            </select>
+            <input id="newCat" placeholder="科属（同类免排敏），如：百合科" style="flex:1.4" />
+          </div>
+          <button class="btn ghost small" id="addBtn">添加到列表</button>
+        </div>
+      </div>
+      <div class="card data-card">
+        <h2>⚙️ 联网菜谱源（随时更新菜谱）</h2>
+        <p class="data-status" id="dataStatus">加载中…</p>
+        <input id="dataUrl" placeholder="留空使用内置菜谱，或粘贴远程 data.json 网址" />
+        <div class="btn row">
+          <button class="btn small" id="saveUrl" style="flex:1">保存并刷新</button>
+          <button class="btn ghost small" id="resetUrl" style="flex:1">恢复内置</button>
+        </div>
+        <p class="foot-note">把菜谱/食材维护成一个 <b>data.json</b> 并托管到可公开访问的网址（如 GitHub Pages / 对象存储），粘贴到这里即可联网随时更新，无需改代码。</p>
+      </div>
+      <div class="card">
+        <h2>👨‍👩‍👧 家人共享（多人协同）</h2>
+        <p class="hint">开启后，三位家人共用同一份「排敏库 + 宝宝生日 + 自定义食物」：谁添加了排敏食品，其他人打开就能看到。需先在 <b>supabase.com</b> 免费注册，建好数据表（已生成 <b>supabase_schema.sql</b>），并把项目 URL 与 anon key 填在下面。</p>
+        <label style="font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:10px"><input type="checkbox" id="syncEnabled" style="width:auto" /> 启用家人共享（云端同步）</label>
+        <input id="familyCode" placeholder="家庭码，如 BABY2026（三家共用同一码）" style="margin-bottom:10px" />
+        <input id="sbUrl" placeholder="Supabase 项目 URL，如 https://xxxx.supabase.co" style="margin-bottom:10px" />
+        <input id="sbKey" type="password" placeholder="Supabase anon public key" style="margin-bottom:10px" />
+        <label style="font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:10px"><input type="checkbox" id="autoSync" style="width:auto" checked /> 自动同步（每 20 秒拉取家人更新）</label>
+        <div class="data-status" id="syncStatus" style="margin-bottom:10px">未启用</div>
+        <div class="btn row">
+          <button class="btn small" id="saveSync" style="flex:1">保存共享设置</button>
+          <button class="btn ghost small" id="syncNow" style="flex:1">立即同步</button>
+        </div>
+        <p class="foot-note" style="text-align:left">🔒 安全说明：家庭码就是这家人共享数据的"钥匙"，请只发给家人、不要外泄；anon key 是公开密钥（已随网页下发），真正的权限由家庭码控制。若担心，可在 Supabase 后台随时吊销或重建表。</p>
+      </div>
+      <div class="card">
+        <div class="btn row">
+          <button class="btn ghost" id="resetDemo" style="flex:1">重置示例数据</button>
+          <button class="btn" id="clearAll" style="flex:1;background:#E57373">清空全部</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 每日菜单 -->
+    <section id="page-menu" style="display:none">
+      <div class="card" id="profileCard">
+        <h2>👶 宝宝信息</h2>
+        <div class="profile-row">
+          <div class="field">
+            <label>宝宝生日</label>
+            <input type="date" id="birthMenu" />
+          </div>
+          <div class="agebox">
+            <div class="stat" style="margin:0"><div class="num" id="ageShow" style="font-size:20px">—</div><div class="lab">当前月龄</div></div>
+          </div>
+        </div>
+        <p class="hint" id="schDesc" style="margin:10px 0 0"></p>
+      </div>
+      <div class="card menu-card" id="todayCard">
+        <h2>📅 今日辅食菜单</h2>
+        <div class="date" id="todayDate"></div>
+        <p class="hint" style="margin:-4px 0 12px">🍚 每顿都含主食（粥/面/米粉）· 🥚 上午红肉+蛋黄（蛋黄入菜或单独做手指食物）· 🐟 下午白肉+鱼补蛋白· 🍎 按龄加入加餐（每天推荐 1 种）。系统会检查当天食材的<b>同食注意</b>。</p>
+        <div id="todayMenu"></div>
+        <div class="btn row" style="margin-top:14px">
+          <button class="btn" id="regenBtn" style="flex:1">🔄 换一批</button>
+          <button class="btn ghost" id="weekBtn" style="flex:1">🗓 7天计划</button>
+        </div>
+      </div>
+      <div class="card" id="weekCard" style="display:none">
+        <h2>🗓 未来 7 天菜单</h2>
+        <p class="hint">每餐都是搭配好的可口辅食：上午红肉+蛋黄（蛋黄入菜或单独做手指食物）、下午白肉+鱼，并按月龄加入加餐，尽量错开相邻日重复，保证食材多样。</p>
+        <div class="week-plan" id="weekPlan"></div>
+      </div>
+      <div class="card" id="fingerCard">
+        <h2>✋ 手指食物（锻炼抓握）</h2>
+        <p class="hint">切长条/大块、蒸煮软烂，让宝宝自己抓着吃，锻炼手眼协调。<b>1 岁前避免圆形硬块、整颗葡萄等防噎食物。</b></p>
+        <div id="fingerList"></div>
+      </div>
+      <div class="card">
+        <h2>💡 喂养小贴士</h2>
+        <p class="hint" style="margin:0;line-height:1.7">
+          · 6 月龄起添加辅食，<b>9 月龄建议 2 顿辅食 + 1 顿加餐</b>，仍以奶量（约 600–800ml）为主；1 岁后过渡到 3 顿正餐。<br/>
+          · <b>上午辅食主打红肉+蛋黄</b>（牛肉/猪肉/肝补铁，蛋黄补卵磷脂），<b>下午辅食主打白肉+鱼</b>（鸡肉/鳕鱼/三文鱼补优质蛋白与 DHA）。<br/>
+          · 食物性状以 <b>碎末、软烂小颗粒</b> 为主，可搭配手指食物锻炼抓握。<br/>
+          · 优先保证 <b>富铁食物</b>（红肉、肝泥），预防缺铁性贫血。<br/>
+          · <b>蛋黄</b> 9 月龄可尝试，可入粥/面同煮，也可单独水煮成<b>手指食物</b>；<b>蛋清、整蛋、带壳海鲜</b>建议满 1 岁后再引入。<br/>
+          · 每引入新食物观察 <b>2–3 天</b>，本工具仅作搭配参考，新食材仍请单独排敏。
+        </p>
+      </div>
+    </section>
+
+    <!-- ③ 新食物排敏推荐 -->
+    <section id="page-rec" style="display:none">
+      <div class="card">
+        <h2>🌱 新食物排敏推荐</h2>
+        <p class="hint">根据你已排敏的食材和宝宝月龄，推荐<b>下一批可以尝试排敏</b>的新食物。同类已排敏会自动覆盖，这里只列尚未尝试的新种类。</p>
+        <div class="rec-age">
+          <div class="num" id="recAge">—</div>
+          <div style="font-size:13px;color:var(--muted)">宝宝当前月龄<br/><span id="recAgeTip" style="font-size:12px"></span></div>
+          <div style="flex:1"></div>
+          <div class="field" style="flex:1.2">
+            <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">如未设置，先填生日</label>
+            <input type="date" id="birthRec" />
+          </div>
+        </div>
+        <div id="recList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <div class="tab active" data-tab="input"><span class="ico">🥄</span>排敏</div>
+    <div class="tab" data-tab="menu"><span class="ico">🍽</span>菜单</div>
+    <div class="tab" data-tab="rec"><span class="ico">🌱</span>推荐</div>
+    <div class="tab" data-tab="settings"><span class="ico">⚙️</span>设置</div>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 内置兜底数据（联网失败时使用，可离线） ============ */
+const EMBED = {
+  "BASE_FOODS": [
+    { "name": "婴儿米粉", "type": "staple", "cat": "谷物", "note": "最早的第一口辅食，铁强化优先" },
+    { "name": "大米粥", "type": "staple", "cat": "谷物", "note": "软烂好消化" },
+    { "name": "软面条", "type": "staple", "cat": "谷物", "note": "掰短煮烂" },
+    { "name": "燕麦粥", "type": "staple", "cat": "谷物", "note": "选无糖原味燕麦" },
+    { "name": "小米粥", "type": "staple", "cat": "谷物", "note": "温和养胃" },
+    { "name": "土豆", "type": "staple", "cat": "薯类", "note": "蒸熟压泥" },
+    { "name": "红薯", "type": "staple", "cat": "薯类", "note": "适量，易胀气" },
+    { "name": "山药", "type": "staple", "cat": "薯类", "note": "健脾，蒸泥" },
+    { "name": "南瓜", "type": "staple", "cat": "瓜茄", "note": "天然甜，宝宝爱" },
+    { "name": "鸡肉", "type": "meat", "cat": "禽肉", "note": "去皮去脂，剁碎" },
+    { "name": "猪肉", "type": "meat", "cat": "畜肉", "note": "选瘦肉部位" },
+    { "name": "牛肉", "type": "meat", "cat": "畜肉", "note": "富铁，补铁首选" },
+    { "name": "猪肝", "type": "meat", "cat": "内脏", "note": "每周1–2次，补铁补维A" },
+    { "name": "三文鱼", "type": "meat", "cat": "鱼类", "note": "富含DHA，蒸熟去刺" },
+    { "name": "鳕鱼", "type": "meat", "cat": "鱼类", "note": "低汞，肉质细嫩" },
+    { "name": "蛋黄", "type": "meat", "cat": "蛋类", "note": "9月龄可加，从1/4个起" },
+    { "name": "豆腐", "type": "meat", "cat": "豆制品", "note": "嫩豆腐，植物蛋白" },
+    { "name": "河虾", "type": "meat", "cat": "河鲜", "note": "去壳去虾线，剁泥" },
+    { "name": "西兰花", "type": "veg", "cat": "十字花科", "note": "焯水去农残" },
+    { "name": "菜花", "type": "veg", "cat": "十字花科", "note": "与西兰花同科" },
+    { "name": "白菜", "type": "veg", "cat": "十字花科", "note": "清甜易消化" },
+    { "name": "胡萝卜", "type": "veg", "cat": "根茎", "note": "油炒更易吸收胡萝卜素" },
+    { "name": "菠菜", "type": "veg", "cat": "绿叶菜", "note": "焯水去草酸" },
+    { "name": "油麦菜", "type": "veg", "cat": "绿叶菜", "note": "嫩叶部分" },
+    { "name": "西葫芦", "type": "veg", "cat": "瓜茄", "note": "软嫩少籽" },
+    { "name": "番茄", "type": "veg", "cat": "瓜茄", "note": "去皮去籽" },
+    { "name": "豌豆", "type": "veg", "cat": "豆科", "note": "煮熟压泥，注意颗粒" },
+    { "name": "苹果", "type": "snack", "cat": "蔷薇科", "note": "蒸熟刮泥，低敏好消化" },
+    { "name": "梨", "type": "snack", "cat": "蔷薇科", "note": "与苹果同科，润燥" },
+    { "name": "香蕉", "type": "snack", "cat": "芭蕉科", "note": "天然甜，补钾" },
+    { "name": "牛油果", "type": "snack", "cat": "樟科", "note": "富含健康脂肪，压泥" },
+    { "name": "蓝莓", "type": "snack", "cat": "莓果", "note": "抗氧化，对半切防噎" },
+    { "name": "酸奶", "type": "snack", "cat": "乳制品", "note": "无糖原味，补益生菌" },
+    { "name": "奶酪", "type": "snack", "cat": "乳制品", "note": "与酸奶同科，高钙" },
+    { "name": "火龙果", "type": "snack", "cat": "仙人掌科", "note": "软熟果肉切大块，富含膳食纤维" }
+  ],
+  "DISHES": [
+    { "title": "雪梨山药西兰花瘦肉粥", "uses": ["梨", "山药", "西兰花", "猪肉", "大米粥"], "mealTime": "morning", "egg": false },
+    { "title": "菠菜猪肝碎碎面", "uses": ["菠菜", "猪肝", "软面条"], "mealTime": "morning", "egg": false },
+    { "title": "胡萝卜牛肉米粉", "uses": ["胡萝卜", "牛肉", "婴儿米粉"], "mealTime": "morning", "egg": false },
+    { "title": "番茄土豆牛肉粥", "uses": ["番茄", "土豆", "牛肉", "大米粥"], "mealTime": "morning", "egg": false },
+    { "title": "西葫芦牛肉面", "uses": ["西葫芦", "牛肉", "软面条"], "mealTime": "morning", "egg": false },
+    { "title": "山药菠菜瘦肉粥", "uses": ["山药", "菠菜", "猪肉", "大米粥"], "mealTime": "morning", "egg": false },
+    { "title": "蛋黄西兰花瘦肉碎碎面", "uses": ["蛋黄", "西兰花", "猪肉", "软面条"], "mealTime": "morning", "egg": true },
+    { "title": "蛋黄胡萝卜牛肉米粉", "uses": ["蛋黄", "胡萝卜", "牛肉", "婴儿米粉"], "mealTime": "morning", "egg": true },
+    { "title": "蛋黄菠菜瘦肉粥", "uses": ["蛋黄", "菠菜", "猪肉", "大米粥"], "mealTime": "morning", "egg": true },
+    { "title": "蛋黄番茄牛肉碎面", "uses": ["蛋黄", "番茄", "牛肉", "软面条"], "mealTime": "morning", "egg": true },
+    { "title": "西蓝花鳕鱼米粉", "uses": ["西兰花", "鳕鱼", "婴儿米粉"], "mealTime": "afternoon", "egg": false },
+    { "title": "菠菜鸡肉碎碎面", "uses": ["菠菜", "鸡肉", "软面条"], "mealTime": "afternoon", "egg": false },
+    { "title": "白菜三文鱼粥", "uses": ["白菜", "三文鱼", "大米粥"], "mealTime": "afternoon", "egg": false },
+    { "title": "西兰花鸡胸肉面", "uses": ["西兰花", "鸡肉", "软面条"], "mealTime": "afternoon", "egg": false },
+    { "title": "胡萝卜鳕鱼粥", "uses": ["胡萝卜", "鳕鱼", "大米粥"], "mealTime": "afternoon", "egg": false },
+    { "title": "番茄鱼肉碎面", "uses": ["番茄", "三文鱼", "软面条"], "mealTime": "afternoon", "egg": false },
+    { "title": "豆腐小白菜面", "uses": ["豆腐", "白菜", "软面条"], "mealTime": "afternoon", "egg": false },
+    { "title": "南瓜西兰花鸡肉小米粥", "uses": ["南瓜", "西兰花", "鸡肉", "小米粥"], "mealTime": "afternoon", "egg": false },
+    { "title": "三文鱼蔬菜粥", "uses": ["三文鱼", "胡萝卜", "大米粥"], "mealTime": "any", "egg": false },
+    { "title": "鸡肉蔬菜粥", "uses": ["鸡肉", "西兰花", "大米粥"], "mealTime": "any", "egg": false },
+    { "title": "牛肉蔬菜面", "uses": ["牛肉", "西兰花", "软面条"], "mealTime": "any", "egg": false }
+  ],
+  "SNACK_DISHES": [
+    { "title": "牛油果香蕉泥", "uses": ["牛油果", "香蕉"] },
+    { "title": "苹果山药泥", "uses": ["苹果", "山药"] },
+    { "title": "蓝莓酸奶", "uses": ["蓝莓", "酸奶"] },
+    { "title": "香蕉酸奶", "uses": ["香蕉", "酸奶"] },
+    { "title": "奶酪土豆泥", "uses": ["奶酪", "土豆"] }
+  ],
+  "EGG_FINGER": { "name": "水煮蛋黄（手指食物）", "type": "meat", "note": "蛋黄煮熟后掰成小块，让宝宝自己抓握进食，锻炼手眼协调与自主进食能力" },
+  "FINGER_SNACKS": [
+    { "title": "蒸红薯条", "uses": ["红薯"], "type": "staple", "cat": "薯类", "note": "红薯切拇指粗长条，蒸熟至软糯，天然甜味的手指食物" },
+    { "title": "蒸胡萝卜条", "uses": ["胡萝卜"], "type": "veg", "cat": "根茎", "note": "胡萝卜切条蒸熟，软硬适中，锻炼抓握" },
+    { "title": "蒸西兰花朵", "uses": ["西兰花"], "type": "veg", "cat": "十字花科", "note": "取小朵焯熟，大小刚好一手抓" },
+    { "title": "牛油果条", "uses": ["牛油果"], "type": "snack", "cat": "樟科", "note": "熟牛油果纵切长条，软糯入口即化" },
+    { "title": "蒸苹果条", "uses": ["苹果"], "type": "snack", "cat": "蔷薇科", "note": "苹果带皮切条蒸软，防噎又开胃" },
+    { "title": "蒸山药条", "uses": ["山药"], "type": "staple", "cat": "薯类", "note": "山药切条蒸熟，健脾软糯" },
+    { "title": "蒸南瓜条", "uses": ["南瓜"], "type": "staple", "cat": "瓜茄", "note": "南瓜切条蒸软，天然清甜" },
+    { "title": "蒸土豆条", "uses": ["土豆"], "type": "staple", "cat": "薯类", "note": "土豆切条蒸熟，百搭手指食物" },
+    { "title": "火龙果块", "uses": ["火龙果"], "type": "snack", "cat": "仙人掌科", "note": "取软熟果肉切大块，颜色鲜艳吸引宝宝" },
+    { "title": "香蕉块", "uses": ["香蕉"], "type": "snack", "cat": "芭蕉科", "note": "熟香蕉切大块，软糯好抓" },
+    { "title": "软奶酪条", "uses": ["奶酪"], "type": "snack", "cat": "乳制品", "note": "选无盐软奶酪切条，高钙手指食物" }
+  ],
+  "NEW_FOODS": [
+    { "name": "婴儿米粉", "type": "staple", "cat": "谷物", "introAge": 6, "note": "铁强化第一口辅食，由稀到稠" },
+    { "name": "大米粥", "type": "staple", "cat": "谷物", "introAge": 6, "note": "最不易过敏的初尝主食" },
+    { "name": "西兰花", "type": "veg", "cat": "十字花科", "introAge": 6, "note": "富含维C，焯水去农残" },
+    { "name": "胡萝卜", "type": "veg", "cat": "根茎", "introAge": 6, "note": "胡萝卜素护眼，油炒更易吸收" },
+    { "name": "苹果", "type": "snack", "cat": "蔷薇科", "introAge": 6, "note": "蒸熟刮泥，低敏好消化" },
+    { "name": "香蕉", "type": "snack", "cat": "芭蕉科", "introAge": 6, "note": "天然甜，补钾，直接压泥" },
+    { "name": "南瓜", "type": "staple", "cat": "瓜茄", "introAge": 6, "note": "天然甜，宝宝接受度高" },
+    { "name": "土豆", "type": "staple", "cat": "薯类", "introAge": 6, "note": "蒸熟压泥，温和好消化" },
+    { "name": "菠菜", "type": "veg", "cat": "绿叶菜", "introAge": 7, "note": "焯水去草酸，补铁" },
+    { "name": "鸡胸肉", "type": "meat", "cat": "禽肉", "introAge": 7, "note": "去皮去脂剁碎，白肉首选" },
+    { "name": "猪肉", "type": "meat", "cat": "畜肉", "introAge": 7, "note": "选瘦肉部位，补铁" },
+    { "name": "牛油果", "type": "snack", "cat": "樟科", "introAge": 7, "note": "健康脂肪，压泥顺滑" },
+    { "name": "红薯", "type": "staple", "cat": "薯类", "introAge": 7, "note": "适量，蒸熟压泥" },
+    { "name": "山药", "type": "staple", "cat": "薯类", "introAge": 7, "note": "健脾，蒸泥" },
+    { "name": "梨", "type": "snack", "cat": "蔷薇科", "introAge": 7, "note": "润燥，蒸熟刮泥" },
+    { "name": "小米粥", "type": "staple", "cat": "谷物", "introAge": 7, "note": "温和养胃的杂粮" },
+    { "name": "软面条", "type": "staple", "cat": "谷物", "introAge": 7, "note": "掰短煮烂，锻炼咀嚼" },
+    { "name": "牛肉", "type": "meat", "cat": "畜肉", "introAge": 8, "note": "富铁，补铁主力" },
+    { "name": "鳕鱼", "type": "meat", "cat": "鱼类", "introAge": 8, "note": "低汞，肉质细嫩" },
+    { "name": "三文鱼", "type": "meat", "cat": "鱼类", "introAge": 8, "note": "富含DHA，蒸熟去刺" },
+    { "name": "豆腐", "type": "meat", "cat": "豆制品", "introAge": 8, "note": "嫩豆腐，植物蛋白" },
+    { "name": "豌豆", "type": "veg", "cat": "豆科", "introAge": 8, "note": "煮熟压泥，注意颗粒防噎" },
+    { "name": "番茄", "type": "veg", "cat": "瓜茄", "introAge": 8, "note": "去皮去籽，酸甜开胃" },
+    { "name": "西葫芦", "type": "veg", "cat": "瓜茄", "introAge": 8, "note": "软嫩少籽，易接受" },
+    { "name": "酸奶", "type": "snack", "cat": "乳制品", "introAge": 8, "note": "无糖原味，补益生菌" },
+    { "name": "蓝莓", "type": "snack", "cat": "莓果", "introAge": 8, "note": "抗氧化，对半切防噎" },
+    { "name": "蛋黄", "type": "meat", "cat": "蛋类", "introAge": 9, "note": "从1/4个起，补铁补卵磷脂" },
+    { "name": "猪肝", "type": "meat", "cat": "内脏", "introAge": 9, "note": "每周1–2次，补铁补维A" },
+    { "name": "燕麦粥", "type": "staple", "cat": "谷物", "introAge": 9, "note": "无糖原味燕麦，高纤维" },
+    { "name": "奶酪", "type": "snack", "cat": "乳制品", "introAge": 9, "note": "无盐软奶酪，高钙" },
+    { "name": "白菜", "type": "veg", "cat": "十字花科", "introAge": 9, "note": "清甜易消化" },
+    { "name": "菜花", "type": "veg", "cat": "十字花科", "introAge": 9, "note": "与西兰花同科，换着吃" },
+    { "name": "河虾", "type": "meat", "cat": "河鲜", "introAge": 10, "note": "去壳去虾线剁泥，观察过敏" },
+    { "name": "芦笋", "type": "veg", "cat": "天门冬科", "introAge": 10, "note": "嫩尖焯熟，膳食纤维丰富" },
+    { "name": "莲藕", "type": "veg", "cat": "睡莲科", "introAge": 10, "note": "蒸熟压泥，清甜脆嫩" },
+    { "name": "玉米", "type": "staple", "cat": "禾本科", "introAge": 10, "note": "取玉米粒压泥，注意颗粒" },
+    { "name": "香菇", "type": "veg", "cat": "菌菇", "introAge": 10, "note": "焯熟剁碎，提鲜增免疫" },
+    { "name": "芹菜", "type": "veg", "cat": "伞形科", "introAge": 10, "note": "嫩叶部分焯熟，气味独特" },
+    { "name": "冬瓜", "type": "veg", "cat": "葫芦科", "introAge": 10, "note": "清淡利尿，煮汤去燥" },
+    { "name": "火龙果", "type": "snack", "cat": "仙人掌科", "introAge": 10, "note": "软熟果肉，富含膳食纤维" },
+    { "name": "整蛋", "type": "meat", "cat": "蛋类", "introAge": 12, "note": "蛋清满1岁再引入，从熟全蛋少量试" },
+      { "name": "带壳虾", "type": "meat", "cat": "甲壳", "introAge": 12, "note": "带壳海鲜满1岁，密切观察过敏" }
+    ],
+    "CONFLICTS": [
+      {
+        "a": ["菠菜"],
+        "b": ["豆腐", "奶酪", "酸奶"],
+        "level": "caution",
+        "reason": "菠菜含较多草酸，会与豆腐/奶酪/酸奶里的钙结合成难吸收的草酸钙，降低补钙效果；长期大量同食也不利。建议菠菜先焯水去草酸，且高钙食物与菠菜错开时段吃。"
+      }
+    ]
+  };
+
+/* ============ 运行时数据（默认内置，联网后覆盖） ============ */
+let BASE_FOODS   = EMBED.BASE_FOODS.slice();
+let DISHES        = EMBED.DISHES.slice();
+let SNACK_DISHES  = EMBED.SNACK_DISHES.slice();
+let EGG_FINGER    = EMBED.EGG_FINGER;
+let FINGER_SNACKS = EMBED.FINGER_SNACKS.slice();
+let NEW_FOODS     = EMBED.NEW_FOODS.slice();
+let CONFLICTS     = EMBED.CONFLICTS.slice();
+
+const TYPE_LABEL = {staple:'主食', meat:'肉/蛋白', veg:'菜', snack:'加餐'};
+const EMOJI = {staple:'🍚', meat:'🍗', veg:'🥬', snack:'🍎'};
+
+/* ============ 存储 ============ */
+const STORE_TESTED = 'babyfood_tested_v1';
+const STORE_CUSTOM = 'babyfood_custom_v1';
+const STORE_BIRTHDAY = 'babyfood_birthday_v1';
+const STORE_DATAURL = 'babyfood_dataurl_v1';
+
+function loadJSON(k, def){ try{ return JSON.parse(localStorage.getItem(k)) || def; }catch(e){ return def; } }
+function saveJSON(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+
+let tested = loadJSON(STORE_TESTED, []);
+let custom = loadJSON(STORE_CUSTOM, []);
+let birthday = localStorage.getItem(STORE_BIRTHDAY) || '';
+let DATA_URL = localStorage.getItem(STORE_DATAURL) || './data.json';
+let dataSourceLabel = '内置菜谱';
+
+/* ============ 家人共享 / 云端同步（Supabase，可选） ============ */
+const STORE_FAMILY    = 'babyfood_family_v1';
+const STORE_SB_URL    = 'babyfood_sburl_v1';
+const STORE_SB_KEY    = 'babyfood_sbkey_v1';
+const STORE_SYNC_MODE = 'babyfood_syncmode_v1';
+const STORE_AUTO      = 'babyfood_auto_v1';
+const STORE_DEVICE    = 'babyfood_device_v1';
+
+function lsGet(k){ return localStorage.getItem(k) || ''; }
+function lsSet(k,v){ if(v===undefined||v===null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+
+let familyCode = lsGet(STORE_FAMILY);
+let sbUrl       = lsGet(STORE_SB_URL);
+let sbKey       = lsGet(STORE_SB_KEY);
+let syncMode    = lsGet(STORE_SYNC_MODE) || 'local';
+let autoSync    = lsGet(STORE_AUTO) === '1';
+let deviceId    = lsGet(STORE_DEVICE) || (()=>{ const id='d'+Math.random().toString(36).slice(2,10); lsSet(STORE_DEVICE, id); return id; })();
+let lastPushAt  = 0;
+
+function cloudReady(){ return syncMode==='cloud' && !!familyCode && !!sbUrl && !!sbKey; }
+function sbBase(){ return (sbUrl||'').replace(/\/+$/,'') + '/rest/v1/family_state'; }
+function sbHeaders(extra){
+  const h = { 'apikey': sbKey, 'Authorization': 'Bearer '+sbKey, 'Content-Type':'application/json' };
+  if(extra) Object.assign(h, extra);
+  return h;
+}
+function setSyncStatus(msg, ok){
+  const el=document.getElementById('syncStatus');
+  if(el) el.innerHTML = `<span style="color:${ok===false?'#B23A2E':(ok?'#2E7D4F':'#9A6B00')}">${msg}</span>`;
+}
+function renderAll(){
+  updateAgeBadge();
+  renderInput(); renderLib(); renderToday(); renderRecommend(); renderFinger();
+}
+async function pushCloud(){
+  if(!cloudReady()) return;
+  const doc = {
+    family_code: familyCode,
+    data: { tested: tested.slice(), custom: custom.slice(), birthday: birthday },
+    updated_at: new Date().toISOString(),
+    updated_by: deviceId
+  };
+  lastPushAt = Date.now();
+  try{
+    const res = await fetch(sbBase(), {
+      method:'POST',
+      headers: sbHeaders({ 'Prefer':'resolution=merge-duplicates, return=minimal' }),
+      body: JSON.stringify(doc)
+    });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    setSyncStatus('☁️ 已同步到云端（家庭码：'+familyCode+'）', true);
+  }catch(e){
+    setSyncStatus('⚠️ 推送云端失败：'+e.message+'（本机已保存，稍后重试）', false);
+  }
+}
+function syncPush(){ if(cloudReady()) pushCloud(); }
+async function pullCloud(force){
+  if(!cloudReady()) return false;
+  try{
+    const res = await fetch(sbBase()+'?family_code=eq.'+encodeURIComponent(familyCode)+'&select=family_code,data,updated_at,updated_by', { headers: sbHeaders(), cache:'no-store' });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const rows = await res.json();
+    if(!rows || !rows.length){ await pushCloud(); return false; }
+    const row = rows[0];
+    const data = row.data || {};
+    const newTested = Array.from(new Set(tested.concat(data.tested||[])));
+    const cmap = {}; custom.concat(data.custom||[]).forEach(f=>{ if(f&&f.name) cmap[f.name]=f; });
+    const newCustom = Object.values(cmap);
+    const before = JSON.stringify({t:tested, c:custom, b:birthday});
+    tested = newTested; custom = newCustom;
+    if(data.birthday && (force || new Date(row.updated_at).getTime() >= lastPushAt)) birthday = data.birthday;
+    const after = JSON.stringify({t:tested, c:custom, b:birthday});
+    if(after !== before){
+      saveJSON(STORE_TESTED, tested); saveJSON(STORE_CUSTOM, custom);
+      if(birthday) localStorage.setItem(STORE_BIRTHDAY, birthday);
+      lastPushAt = Math.max(lastPushAt, new Date(row.updated_at).getTime() || 0);
+      renderAll();
+      setSyncStatus('☁️ 已合并家人数据（家庭码：'+familyCode+'）', true);
+      return true;
+    }
+    return false;
+  }catch(e){
+    setSyncStatus('⚠️ 拉取云端失败：'+e.message, false);
+    return false;
+  }
+}
+let pollTimer=null, pulling=false;
+async function syncPoll(){
+  if(!cloudReady() || pulling) return;
+  pulling=true;
+  try{ await pullCloud(false); } finally { pulling=false; }
+}
+function startPoll(){ stopPoll(); if(cloudReady() && autoSync) pollTimer=setInterval(syncPoll, 20000); }
+function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } }
+function initSyncUI(){
+  const en=document.getElementById('syncEnabled'); if(en) en.checked=(syncMode==='cloud');
+  const fc=document.getElementById('familyCode'); if(fc) fc.value=familyCode;
+  const u=document.getElementById('sbUrl'); if(u) u.value=sbUrl;
+  const k=document.getElementById('sbKey'); if(k) k.value=sbKey;
+  const au=document.getElementById('autoSync'); if(au) au.checked=autoSync;
+  setSyncStatus(cloudReady()?('☁️ 已启用，家庭码：'+familyCode):'未启用（仅本机）', cloudReady());
+}
+
+const DEMO_TESTED = ['西兰花','鸡肉','鳕鱼','牛肉','大米粥','土豆','胡萝卜','菠菜','蛋黄','苹果','南瓜','酸奶','香蕉','蓝莓','猪肝','豆腐'];
+
+function allFoods(){ return BASE_FOODS.concat(custom); }
+
+/* ============ 安全判定 ============ */
+function isTested(name){ return tested.includes(name); }
+function testedCats(){
+  const s = new Set();
+  allFoods().forEach(f=>{ if(isTested(f.name)) s.add(f.cat); });
+  return s;
+}
+function isCovered(name){
+  const f = allFoods().find(x=>x.name===name);
+  if(!f) return false;
+  return testedCats().has(f.cat) && !isTested(name);
+}
+function isSafe(name){ return isTested(name) || isCovered(name); }
+function safeFoods(){ return allFoods().filter(f=>isSafe(f.name)); }
+function getFood(name){ return allFoods().find(f=>f.name===name); }
+
+/* ============ 录入页渲染 ============ */
+function renderInput(){
+  const groups = {};
+  allFoods().forEach(f=>{ (groups[f.cat] = groups[f.cat] || []).push(f); });
+  const order = Object.keys(groups);
+  let html = '';
+  order.forEach(cat=>{
+    const foods = groups[cat];
+    html += `<div class="cat-group"><div class="cat-title">${cat}<small>${foods.length} 种</small></div><div class="food-list">`;
+    foods.forEach(f=>{
+      const t = isTested(f.name), c = isCovered(f.name);
+      const cls = t ? 'tested' : (c ? 'cover' : 'untouched');
+      let badge = t ? '<span class="pill tested">已排敏</span>'
+                 : (c ? '<span class="pill cover">同类已覆盖</span>'
+                 : '<span class="pill" style="background:#F3F3F3;color:#BBB">未排敏</span>');
+      html += `<div class="food ${cls}" data-name="${f.name}">
+        <div class="name">${f.name}<span class="check">${t?'✅':(c?'🔵':'➕')}</span></div>
+        <div class="sub"><span class="pill ${f.type}">${TYPE_LABEL[f.type]}</span>${badge}</div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  document.getElementById('foodGroups').innerHTML = html;
+  document.querySelectorAll('.food').forEach(el=> el.addEventListener('click', ()=>toggleFood(el.dataset.name)));
+}
+
+function toggleFood(name){
+  if(isTested(name)){ tested = tested.filter(n=>n!==name); }
+  else { tested.push(name); }
+  saveJSON(STORE_TESTED, tested);
+  syncPush();
+  const f = allFoods().find(x=>x.name===name);
+  if(f){
+    const covered = allFoods().filter(x=>x.cat===f.cat && x.name!==name);
+    if(!isTested(name)){ toast(`已取消「${name}」排敏` + (covered.length?`，同科属 ${covered.map(c=>c.name).join('、')} 失去覆盖`:'')); }
+    else { toast(`已排敏「${name}」` + (covered.length?`，自动覆盖同科属：${covered.map(c=>c.name).join('、')}`:'')); }
+  }
+  renderInput(); renderLib();
+}
+
+/* ============ 自定义添加 ============ */
+document.getElementById('addBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('newName').value.trim();
+  const type = document.getElementById('newType').value;
+  const cat = document.getElementById('newCat').value.trim() || '其他';
+  if(!name){ toast('请先填写食物名称'); return; }
+  if(allFoods().some(f=>f.name===name)){ toast('该食物已在列表中'); return; }
+  custom.push({name, type, cat, note:'自定义', custom:true});
+  saveJSON(STORE_CUSTOM, custom);
+  syncPush();
+  document.getElementById('newName').value='';
+  document.getElementById('newCat').value='';
+  toast(`已添加「${name}」(${TYPE_LABEL[type]}·${cat})`);
+  renderInput(); renderLib();
+});
+
+/* ============ 安全辅食库渲染 ============ */
+function renderLib(){
+  const sf = safeFoods();
+  const byType = {staple:[], meat:[], veg:[], snack:[]};
+  sf.forEach(f=>byType[f.type].push(f));
+  document.getElementById('libStats').innerHTML = `
+    <div class="stat"><div class="num">${byType.staple.length}</div><div class="lab">主食</div></div>
+    <div class="stat"><div class="num">${byType.meat.length}</div><div class="lab">肉/蛋白</div></div>
+    <div class="stat"><div class="num">${byType.veg.length}</div><div class="lab">菜</div></div>
+    <div class="stat"><div class="num">${byType.snack.length}</div><div class="lab">加餐</div></div>`;
+  const groups={};
+  sf.forEach(f=>{(groups[f.cat]=groups[f.cat]||[]).push(f);});
+  let html='';
+  Object.keys(groups).forEach(cat=>{
+    html += `<div class="lib-cat"><div class="lib-head">${cat}</div><div class="lib-items">`;
+    groups[cat].forEach(f=>{
+      const cls = isTested(f.name)?'t':'c';
+      const tag = isTested(f.name)?'已排敏':'同类覆盖';
+      html += `<span class="lib-chip ${cls}">${f.name}·${tag}</span>`;
+    });
+    html += `</div></div>`;
+  });
+  document.getElementById('libGroups').innerHTML = html;
+}
+
+/* ============ 宝宝信息 / 月龄 ============ */
+function ageMonths(b){
+  if(!b) return null;
+  const p = String(b).split('-');
+  const birth = new Date(+p[0], (+p[1]||1)-1, +p[2]||1);
+  if(isNaN(birth.getTime())) return null;
+  const t = new Date();
+  let m = (t.getFullYear()-birth.getFullYear())*12 + (t.getMonth()-birth.getMonth());
+  if(t.getDate() < birth.getDate()) m--;
+  return m;
+}
+const SCHEDULES = [
+  {min:0,  max:5,   meals:1, snack:0, desc:'6 月龄前以奶为主，暂不加辅食'},
+  {min:6,  max:6,   meals:1, snack:0, desc:'6 月龄：每天 1 顿泥糊状辅食'},
+  {min:7,  max:8,   meals:2, snack:0, desc:'7–8 月龄：每天 2 顿末状辅食'},
+  {min:9,  max:11,  meals:2, snack:1, desc:'9–11 月龄：2 顿辅食 + 1 顿加餐'},
+  {min:12, max:23,  meals:3, snack:1, desc:'12–23 月龄：3 顿正餐 + 1 顿加餐'},
+  {min:24, max:999, meals:3, snack:0, desc:'24 月龄+：跟随家庭一日三餐'}
+];
+function getSchedule(age){
+  if(age==null) return SCHEDULES[3];
+  for(const s of SCHEDULES){ if(age>=s.min && age<=s.max) return s; }
+  return SCHEDULES[SCHEDULES.length-1];
+}
+function mealLabels(age){
+  if(age!=null && age>=12) return ['早餐','午餐','晚餐'];
+  if(age!=null && age<=6)  return ['辅食'];
+  return ['上午辅食','下午辅食'];
+}
+function setupBirthday(id){
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.value = birthday;
+  el.addEventListener('change', e=>{
+    birthday=e.target.value;
+    localStorage.setItem(STORE_BIRTHDAY, birthday);
+    syncPush();
+    updateAgeBadge();
+    if(currentTab==='menu') renderProfile(ageMonths(birthday));
+    if(currentTab==='menu') renderToday();
+    if(currentTab==='rec') renderRecommend();
+  });
+}
+function updateAgeBadge(){
+  const a=ageMonths(birthday);
+  document.getElementById('ageBadge').textContent = (a==null?'未设月龄':a+' 月');
+}
+function renderProfile(age){
+  const sch = getSchedule(age);
+  document.getElementById('ageShow').textContent = (age==null?'未设置':age+' 月龄');
+  document.getElementById('schDesc').textContent = sch.desc + (age==null?'（未设置生日，暂按 9 月龄示例展示）':'');
+}
+
+/* ============ 菜品库逻辑 ============ */
+function dishAvailable(d){ return d.uses.every(n=>isSafe(n)); }
+function snackAvailable(s){ return s.uses.every(n=>isSafe(n)); }
+function rnd(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function buildDayPlan(age){
+  const s = getSchedule(age);
+  const labels = mealLabels(age);
+  const eggSafe = isSafe('蛋黄');
+  const morning   = DISHES.filter(d=>d.mealTime==='morning'   && dishAvailable(d));
+  const afternoon = DISHES.filter(d=>d.mealTime==='afternoon' && dishAvailable(d));
+  const anyD      = DISHES.filter(d=>d.mealTime==='any'       && dishAvailable(d));
+  const meals=[]; const usedTitles=new Set();
+  for(let i=0;i<s.meals;i++){
+    let pool, key;
+    if(i===0){ pool = morning.length?morning:afternoon.concat(anyD); key='m'; }
+    else if(i===1){ pool = afternoon.length?afternoon:morning.concat(anyD); key='a'; }
+    else { pool = anyD.length?anyD:morning.concat(afternoon); key='n'; }
+    if(i===0 && eggSafe && Math.random()<0.5){
+      let cand = pool.filter(d=>!d.egg && !usedTitles.has(d.title));
+      if(cand.length===0) cand = pool.filter(d=>!d.egg);
+      if(cand.length===0) cand = pool;
+      if(cand.length){
+        const dish = rnd(cand);
+        usedTitles.add(dish.title);
+        meals.push({label:labels[i]||'上午辅食', dish, finger:EGG_FINGER});
+        continue;
+      }
+    }
+    if(i===0 && eggSafe){ const ep=pool.filter(d=>d.egg); if(ep.length) pool=ep; }
+    let cand = pool.filter(d=>!usedTitles.has(d.title));
+    if(cand.length===0) cand = pool;
+    if(cand.length){
+      const dish = rnd(cand);
+      usedTitles.add(dish.title);
+      meals.push({label:labels[i]||('辅食'+(i+1)), dish});
+    }
+  }
+  const snacks=[]; const snackDishes = SNACK_DISHES.filter(snackAvailable);
+  const safeSnacks = safeFoods().filter(f=>f.type==='snack');
+  const usedSn=new Set();
+  for(let i=0;i<s.snack;i++){
+    let item=null;
+    const cand = snackDishes.filter(sd=>!usedSn.has(sd.title));
+    if(cand.length){ const sd=rnd(cand); usedSn.add(sd.title); item={dish:sd}; }
+    else if(safeSnacks.length){ item={food:rnd(safeSnacks)}; }
+    if(item) snacks.push(item);
+  }
+  return {meals, snacks, age, schedule:s};
+}
+function dishItemsHTML(dish){
+  return dish.uses.map(n=>{
+    const f=getFood(n); if(!f) return '';
+    return `<div class="menu-item"><div class="emoji">${EMOJI[f.type]}</div>
+      <div class="info"><div class="t">${n}<span class="pill ${f.type}">${TYPE_LABEL[f.type]}</span></div>
+      <div class="n">${f.note||''}</div></div></div>`;
+  }).join('');
+}
+function mealBlock(m){
+  const d=m.dish;
+  let html = `<div class="meal-block"><div class="meal-h">${m.label}</div>
+    <div class="dish"><div class="dish-title">🍲 ${d.title}</div>
+    <div class="dish-items">${dishItemsHTML(d)}</div></div>`;
+  if(m.finger){
+    html += `<div class="dish finger"><div class="dish-title">🥚 ${m.finger.name} <span class="pill snack">手指食物</span></div>
+      <div class="dish-items"><div class="menu-item"><div class="emoji">🥚</div>
+      <div class="info"><div class="t">${m.finger.name}<span class="pill meat">蛋黄</span></div>
+      <div class="n">${m.finger.note}</div></div></div></div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+/* ============ 同食注意（基于营养学，非民间相克传说） ============ */
+function planFoodSet(plan){
+  const s = new Set();
+  plan.meals.forEach(m=>{
+    m.dish.uses.forEach(n=>s.add(n));
+    if(m.finger) s.add(m.finger.name);
+  });
+  (plan.snacks||[]).forEach(sk=>{
+    if(sk.dish) sk.dish.uses.forEach(n=>s.add(n));
+    else if(sk.food) s.add(sk.food.name);
+  });
+  return s;
+}
+function conflictList(set){
+  const out=[];
+  (CONFLICTS||[]).forEach(c=>{
+    const inA = c.a.some(n=>set.has(n));
+    const inB = c.b.some(n=>set.has(n));
+    if(inA && inB) out.push(c);
+  });
+  return out;
+}
+function conflictHTML(plan){
+  const set = planFoodSet(plan);
+  const cf = conflictList(set);
+  if(cf.length){
+    let html = `<div class="conflict">⚠️ <b>同食注意（${cf.length} 条）</b>：以下搭配会互相影响吸收，建议错开时段吃或调整做法。<br/>`;
+    cf.forEach(c=>{ html += `· ${c.a.join('、')} + ${c.b.join('、')}：${c.reason}<br/>`; });
+    html += `</div>`;
+    return html;
+  }
+  if(set.size>0){
+    return `<div class="ok">✅ 今日食材未发现相克冲突，可放心搭配。</div>`;
+  }
+  return '';
+}
+function planHTML(plan){
+  let html='';
+  const sf=safeFoods();
+  const miss=[];
+  if(sf.filter(f=>f.type==='staple').length===0) miss.push('主食');
+  if(sf.filter(f=>f.type==='meat').length===0)   miss.push('肉/蛋白');
+  if(sf.filter(f=>f.type==='veg').length===0)    miss.push('菜');
+  const hasRed   = sf.some(f=>f.type==='meat' && ['畜肉','内脏'].includes(f.cat));
+  const hasWhite = sf.some(f=>f.type==='meat' && ['禽肉','鱼类','豆制品'].includes(f.cat));
+  if(miss.length){
+    html += `<div class="warn">⚠️ 还缺少可吃的 <b>${miss.join('、')}</b>，请先去「排敏」补充，菜单才能完整生成。</div>`;
+  } else if(!hasRed || !hasWhite){
+    const need = (!hasRed?'红肉(畜肉/肝)':'') + ((!hasRed&&!hasWhite)?' 和 ':'') + (!hasWhite?'白肉(禽肉/鱼)':'');
+    html += `<div class="warn">💡 当前「${need}」尚未排敏，菜单只展示已覆盖部分。建议上午补红肉、下午补鱼/禽肉，搭配更均衡。</div>`;
+    }
+    html += conflictHTML(plan);
+    plan.meals.forEach(m=>html+=mealBlock(m));
+  if(plan.snacks && plan.snacks.length){
+    html += `<div class="meal-block"><div class="meal-h">加餐</div>`;
+    plan.snacks.forEach(sk=>{
+      if(sk.dish){
+        html += `<div class="dish"><div class="dish-title">🍎 ${sk.dish.title}</div><div class="dish-items">${dishItemsHTML(sk.dish)}</div></div>`;
+      } else {
+        const f=sk.food;
+        html += `<div class="menu-item"><div class="emoji">${EMOJI[f.type]}</div>
+          <div class="info"><div class="t">${f.name}<span class="pill ${f.type}">加餐</span></div>
+          <div class="n">${f.note||''}</div></div></div>`;
+      }
+    });
+    html += `</div>`;
+  }
+  return html;
+}
+function renderToday(){
+  const age = ageMonths(birthday);
+  renderProfile(age);
+  document.getElementById('birthMenu').value = birthday;
+  const d=new Date();
+  const wk=['日','一','二','三','四','五','六'][d.getDay()];
+  document.getElementById('todayDate').textContent = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${wk}`;
+  document.getElementById('todayMenu').innerHTML = planHTML(buildDayPlan(age));
+  renderFinger();
+}
+document.getElementById('regenBtn').addEventListener('click', renderToday);
+document.getElementById('weekBtn').addEventListener('click', ()=>{
+  const card=document.getElementById('weekCard');
+  if(card.style.display==='none'){ buildWeek(); card.style.display='block'; card.scrollIntoView({behavior:'smooth'}); }
+  else card.style.display='none';
+});
+function buildWeek(){
+  const age=ageMonths(birthday);
+  const s=getSchedule(age); const labels=mealLabels(age);
+  const eggSafe=isSafe('蛋黄');
+  const morning=DISHES.filter(d=>d.mealTime==='morning'&&dishAvailable(d));
+  const afternoon=DISHES.filter(d=>d.mealTime==='afternoon'&&dishAvailable(d));
+  const anyD=DISHES.filter(d=>d.mealTime==='any'&&dishAvailable(d));
+  const snackDishes=SNACK_DISHES.filter(snackAvailable);
+  const safeSnacks=safeFoods().filter(f=>f.type==='snack');
+  const last={m:null,a:null,n:null,sn:null};
+  const pick=(pool,key)=>{ let c=pool.filter(d=>d.title!==last[key]); if(!c.length)c=pool; if(!c.length) return null; const d=rnd(c); last[key]=d.title; return d; };
+  const pickSnack=()=>{
+    let c=snackDishes.filter(d=>d.title!==last.sn); if(!c.length)c=snackDishes;
+    if(c.length){ const d=rnd(c); last.sn=d.title; return {dish:d}; }
+    if(safeSnacks.length){ const f=rnd(safeSnacks); return {food:f}; }
+    return null;
+  };
+    const d0=new Date(); let html='';
+    for(let i=0;i<7;i++){
+      const day=new Date(d0.getTime()+i*86400000);
+      const wk=['日','一','二','三','四','五','六'][day.getDay()];
+      const label=i===0?'今天':(i===1?'明天':`${day.getMonth()+1}/${day.getDate()}`);
+      const parts=[];
+      const dayFoods=new Set();
+      for(let j=0;j<s.meals;j++){
+        let pool, key;
+        if(j===0){ pool=morning.length?morning:afternoon.concat(anyD); key='m'; }
+        else if(j===1){ pool=afternoon.length?afternoon:morning.concat(anyD); key='a'; }
+        else { pool=anyD.length?anyD:morning.concat(afternoon); key='n'; }
+        if(j===0 && eggSafe && Math.random()<0.5){
+          let c=pool.filter(d=>!d.egg && d.title!==last[key]); if(!c.length)c=pool.filter(d=>!d.egg); if(!c.length)c=pool;
+          if(c.length){
+            const d=rnd(c); last[key]=d.title;
+            d.uses.forEach(n=>dayFoods.add(n));
+            dayFoods.add('蛋黄');
+            parts.push(`<span><b>${labels[j]||'辅食'}:</b> ${d.title} <i class="finger-note">+ 蛋黄手指食物</i></span>`);
+            continue;
+          }
+        }
+        if(j===0 && eggSafe){ const ep=pool.filter(d=>d.egg); if(ep.length)pool=ep; }
+        const d=pick(pool,key);
+        if(d){ d.uses.forEach(n=>dayFoods.add(n)); parts.push(`<span><b>${labels[j]||'辅食'}:</b> ${d.title}</span>`); }
+      }
+      for(let k=0;k<s.snack;k++){
+        const sk=pickSnack();
+        if(sk){
+          if(sk.dish){ sk.dish.uses.forEach(n=>dayFoods.add(n)); parts.push(`<span><b>加餐:</b> ${sk.dish.title}</span>`); }
+          else { dayFoods.add(sk.food.name); parts.push(`<span><b>加餐:</b> ${sk.food.name}</span>`); }
+        }
+      }
+      const cf=conflictList(dayFoods);
+      const warnLine = cf.length ? `<div class="day-warn">⚠️ 同食注意：${cf.map(c=>c.reason).join(' ')}</div>` : '';
+      html+=`<div class="day"><div class="dh">${label}（周${wk}）</div><div class="dc">${parts.join('')}</div>${warnLine}</div>`;
+    }
+    document.getElementById('weekPlan').innerHTML=html;
+}
+
+/* ============ 新食物排敏推荐 ============ */
+function addRecommended(f){
+  if(!isTested(f.name)){
+    tested.push(f.name);
+    if(!allFoods().some(x=>x.name===f.name)){
+      custom.push({name:f.name, type:f.type, cat:f.cat, note:f.note, custom:true});
+    }
+    saveJSON(STORE_TESTED, tested);
+    saveJSON(STORE_CUSTOM, custom);
+    syncPush();
+  }
+  toast(`已加入排敏：「${f.name}」`);
+  renderInput(); renderLib(); renderRecommend();
+}
+function recItemHTML(f, age){
+  const meta = (age==null) ? `<span class="pill intro">约 ${f.introAge} 月龄</span>` : '';
+  return `<div class="rec-item">
+    <div class="info">
+      <div class="t">${f.name} <span class="pill ${f.type}">${TYPE_LABEL[f.type]}</span> <span class="pill cover">${f.cat}</span> ${meta}</div>
+      <div class="n">${f.note}</div>
+    </div>
+    <div class="add"><button class="btn mini" data-rec="${f.name}">+ 加入排敏</button></div>
+  </div>`;
+}
+function renderRecommend(){
+  const age = ageMonths(birthday);
+  const recEl = document.getElementById('birthRec');
+  if(recEl) recEl.value = birthday;
+  document.getElementById('recAge').textContent = (age==null?'未设置':age+' 月龄');
+  document.getElementById('recAgeTip').textContent = age==null?'设置生日后按龄精准推荐':'下列为尚未尝试的新食物';
+  const cand = NEW_FOODS.filter(f=>!isSafe(f.name));
+  let html='';
+  if(age==null){
+    // 未设生日：按建议月龄分组展示全部候选，作参考
+    const buckets={};
+    cand.forEach(f=>{ (buckets[f.introAge]=buckets[f.introAge]||[]).push(f); });
+    const ages=Object.keys(buckets).map(Number).sort((a,b)=>a-b);
+    if(!cand.length){ html=`<div class="empty"><div class="big">🎉</div>已排敏非常全面，暂无新的推荐。</div>`; }
+    ages.forEach(a=>{
+      html += `<div class="rec-bucket"><div class="bh">🗓 约 ${a} 月龄可尝试（${buckets[a].length} 种）</div>`;
+      buckets[a].forEach(f=> html+=recItemHTML(f, null));
+      html += `</div>`;
+    });
+    html += `<p class="foot-note" style="text-align:left">提示：设置宝宝生日后，会自动只显示「当前月龄可尝试」与「后续月龄」两组，更精准。</p>`;
+  } else {
+    const ready = cand.filter(f=>f.introAge<=age).sort((a,b)=>a.introAge-b.introAge);
+    const future = cand.filter(f=>f.introAge>age).sort((a,b)=>a.introAge-b.introAge);
+    if(ready.length){
+      html += `<div class="rec-bucket"><div class="bh">✅ 本周可尝试（${ready.length} 种）</div>`;
+      ready.forEach(f=> html+=recItemHTML(f, age));
+      html += `</div>`;
+    } else {
+      html += `<div class="warn">当前月龄下，已排敏种类已覆盖可尝试范围，可先巩固；也可点「加入排敏」提前尝鲜同类新食物。</div>`;
+    }
+    if(future.length){
+      const buckets={};
+      future.forEach(f=>{ (buckets[f.introAge]=buckets[f.introAge]||[]).push(f); });
+      const ages=Object.keys(buckets).map(Number).sort((a,b)=>a-b);
+      ages.forEach(a=>{
+        html += `<div class="rec-bucket"><div class="bh">⏳ ${a} 月龄起（${buckets[a].length} 种）</div>`;
+        buckets[a].forEach(f=> html+=recItemHTML(f, age));
+        html += `</div>`;
+      });
+    }
+    if(!cand.length){ html=`<div class="empty"><div class="big">🎉</div>已排敏非常全面，暂无新的推荐。</div>`; }
+  }
+  document.getElementById('recList').innerHTML = html;
+  document.querySelectorAll('[data-rec]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const f = NEW_FOODS.find(x=>x.name===b.dataset.rec);
+      if(f) addRecommended(f);
+    });
+  });
+}
+
+/* ============ 加餐组合 / 手指食物 渲染 ============ */
+function snackItemHTML(item){
+  // item: {dish} 组合 或 {food} 单品 或 {finger} 手指食物
+  if(item.dish){
+    return `<div class="snack-item"><div class="emoji">🍎</div><div class="info">
+      <div class="t">${item.dish.title}</div>
+      <div class="ing">${item.dish.uses.map(n=>`<span class="pill ${ (getFood(n)||{}).type||'snack'}">${n}</span>`).join('')}</div>
+      <div class="n">由已排敏加餐食材搭配</div></div></div>`;
+  }
+  if(item.finger){
+    const f=item.finger;
+    return `<div class="snack-item"><div class="emoji">✋</div><div class="info">
+      <div class="t">${f.title} <span class="pill ${f.type}">${TYPE_LABEL[f.type]||'手指'}</span></div>
+      <div class="ing">${f.uses.map(n=>`<span class="pill ${ (getFood(n)||{}).type||'staple'}">${n}</span>`).join('')}</div>
+      <div class="n">${f.note}</div></div></div>`;
+  }
+  return '';
+}
+function renderFinger(){
+  const fs = FINGER_SNACKS.filter(s=> s.uses.every(isSafe));
+  let h='';
+  if(fs.length){
+    fs.forEach(s=> h+=snackItemHTML({finger:s}));
+  } else {
+    h=`<div class="empty"><div class="big">✋</div>暂无可用手指食物，去「排敏」补些蔬菜/水果/薯类吧。</div>`;
+  }
+  document.getElementById('fingerList').innerHTML = h;
+}
+
+/* ============ 联网数据加载 ============ */
+function hostOf(u){ try{ return new URL(u).hostname; }catch(e){ return u; } }
+async function loadData(){
+  if(location.protocol === 'file:'){
+    dataSourceLabel = '本地文件 · 内置菜谱（联网/云端需部署后使用）';
+    const ds=document.getElementById('dataStatus'); if(ds) ds.innerHTML = `当前数据源：<b>${dataSourceLabel}</b>`;
+    const du=document.getElementById('dataUrl'); if(du) du.value='';
+    return;
+  }
+  const url = DATA_URL + (DATA_URL.includes('?')?'&':'?') + '_=' + Date.now();
+  try{
+    const res = await fetch(url, {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const j = await res.json();
+    if(j && Array.isArray(j.BASE_FOODS))      BASE_FOODS   = j.BASE_FOODS;
+    if(j && Array.isArray(j.DISHES))         DISHES        = j.DISHES;
+    if(j && Array.isArray(j.SNACK_DISHES))    SNACK_DISHES  = j.SNACK_DISHES;
+    if(j && j.EGG_FINGER)                     EGG_FINGER    = j.EGG_FINGER;
+    if(j && Array.isArray(j.FINGER_SNACKS))   FINGER_SNACKS = j.FINGER_SNACKS;
+    if(j && Array.isArray(j.NEW_FOODS))       NEW_FOODS     = j.NEW_FOODS;
+    if(j && Array.isArray(j.CONFLICTS))        CONFLICTS     = j.CONFLICTS;
+    dataSourceLabel = (DATA_URL==='./data.json') ? '内置菜谱（可离线）' : ('已联网 · '+hostOf(DATA_URL));
+  }catch(e){
+    dataSourceLabel = (DATA_URL==='./data.json') ? '离线 · 内置菜谱' : ('联网失败，已用内置菜谱 · '+hostOf(DATA_URL));
+  }
+  document.getElementById('dataStatus').innerHTML = `当前数据源：<b>${dataSourceLabel}</b>`;
+  document.getElementById('dataUrl').value = (DATA_URL==='./data.json') ? '' : DATA_URL;
+}
+document.getElementById('saveUrl').addEventListener('click', ()=>{
+  const v = document.getElementById('dataUrl').value.trim();
+  DATA_URL = v || './data.json';
+  localStorage.setItem(STORE_DATAURL, DATA_URL);
+  toast('已开始加载新菜谱源…');
+  loadData().then(()=>{ renderInput(); renderLib(); renderRecommend(); renderFinger(); renderToday(); });
+});
+document.getElementById('resetUrl').addEventListener('click', ()=>{
+  DATA_URL='./data.json';
+  localStorage.setItem(STORE_DATAURL, DATA_URL);
+  document.getElementById('dataUrl').value='';
+  toast('已恢复内置菜谱');
+  loadData().then(()=>{ renderInput(); renderLib(); renderRecommend(); renderFinger(); renderToday(); });
+});
+document.getElementById('saveSync').addEventListener('click', async ()=>{
+  syncMode = document.getElementById('syncEnabled').checked ? 'cloud' : 'local';
+  familyCode = document.getElementById('familyCode').value.trim();
+  sbUrl = document.getElementById('sbUrl').value.trim();
+  sbKey = document.getElementById('sbKey').value.trim();
+  autoSync = document.getElementById('autoSync').checked;
+  lsSet(STORE_SYNC_MODE, syncMode); lsSet(STORE_FAMILY, familyCode); lsSet(STORE_SB_URL, sbUrl); lsSet(STORE_SB_KEY, sbKey); lsSet(STORE_AUTO, autoSync?'1':'');
+  if(syncMode==='cloud' && (!familyCode||!sbUrl||!sbKey)){
+    setSyncStatus('请填写家庭码、Supabase URL 和 anon key', false);
+    syncMode='local'; lsSet(STORE_SYNC_MODE,'local');
+  }
+  toast('共享设置已保存');
+  startPoll();
+  if(cloudReady()){ await pullCloud(true); } else { stopPoll(); setSyncStatus('未启用或信息不全，仅本机使用', true); }
+});
+document.getElementById('syncNow').addEventListener('click', async ()=>{
+  if(!cloudReady()){ setSyncStatus('请先在上方保存共享设置（启用并填全）', false); return; }
+  await pullCloud(true);
+  await pushCloud();
+  toast('已同步');
+});
+
+/* ============ Tab 切换 ============ */
+let currentTab = 'input';
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    currentTab = t.dataset.tab;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    ['input','menu','rec','settings'].forEach(p=>{
+      document.getElementById('page-'+p).style.display = (p===currentTab)?'block':'none';
+    });
+    if(currentTab==='menu') renderToday();
+    if(currentTab==='rec') renderRecommend();
+  });
+});
+
+/* ============ Toast ============ */
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+/* ============ 初始化 ============ */
+document.getElementById('resetDemo').addEventListener('click', ()=>{
+  if(confirm('用示例排敏数据覆盖当前记录？（覆盖主要科属，可立刻看到丰富菜单）')){
+    tested = DEMO_TESTED.slice();
+    custom = [];
+    saveJSON(STORE_TESTED, tested); saveJSON(STORE_CUSTOM, custom);
+    syncPush();
+    renderInput(); renderLib(); if(currentTab==='rec')renderRecommend(); if(currentTab==='menu')renderFinger(); toast('已载入示例数据');
+  }
+});
+document.getElementById('clearAll').addEventListener('click', ()=>{
+  if(confirm('确定清空所有已排敏记录和自定义食物吗？')){
+    tested = []; custom = [];
+    saveJSON(STORE_TESTED, tested); saveJSON(STORE_CUSTOM, custom);
+    syncPush();
+    renderInput(); renderLib(); if(currentTab==='rec')renderRecommend(); if(currentTab==='menu')renderFinger(); toast('已清空');
+  }
+});
+
+async function boot(){
+  await loadData();
+  if(tested.length===0 && custom.length===0){
+    tested = DEMO_TESTED.slice();
+    saveJSON(STORE_TESTED, tested);
+  }
+  setupBirthday('birthMenu');
+  setupBirthday('birthRec');
+  updateAgeBadge();
+  renderInput();
+  renderLib();
+  renderToday();
+  renderRecommend();
+  renderFinger();
+  initSyncUI();
+  if(cloudReady() && location.protocol.startsWith('http')){ startPoll(); try{ await pullCloud(true); }catch(e){} }
+  if(location.protocol.startsWith('http') && 'serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }catch(e){} }
+}
+boot();
+</script>
+</body>
+</html>
