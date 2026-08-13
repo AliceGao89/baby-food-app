@@ -1,135 +1,718 @@
 {
   "BASE_FOODS": [
-    { "name": "婴儿米粉", "type": "staple", "cat": "谷物", "note": "最早的第一口辅食，铁强化优先" },
-    { "name": "大米粥", "type": "staple", "cat": "谷物", "note": "软烂好消化" },
-    { "name": "软面条", "type": "staple", "cat": "谷物", "note": "掰短煮烂" },
-    { "name": "燕麦粥", "type": "staple", "cat": "谷物", "note": "选无糖原味燕麦" },
-    { "name": "小米粥", "type": "staple", "cat": "谷物", "note": "温和养胃" },
-    { "name": "土豆", "type": "staple", "cat": "薯类", "note": "蒸熟压泥" },
-    { "name": "红薯", "type": "staple", "cat": "薯类", "note": "适量，易胀气" },
-    { "name": "山药", "type": "staple", "cat": "薯类", "note": "健脾，蒸泥" },
-    { "name": "南瓜", "type": "staple", "cat": "瓜茄", "note": "天然甜，宝宝爱" },
-    { "name": "鸡肉", "type": "meat", "cat": "禽肉", "note": "去皮去脂，剁碎" },
-    { "name": "猪肉", "type": "meat", "cat": "畜肉", "note": "选瘦肉部位" },
-    { "name": "牛肉", "type": "meat", "cat": "畜肉", "note": "富铁，补铁首选" },
-    { "name": "猪肝", "type": "meat", "cat": "内脏", "note": "每周1–2次，补铁补维A" },
-    { "name": "三文鱼", "type": "meat", "cat": "鱼类", "note": "富含DHA，蒸熟去刺" },
-    { "name": "鳕鱼", "type": "meat", "cat": "鱼类", "note": "低汞，肉质细嫩" },
-    { "name": "蛋黄", "type": "meat", "cat": "蛋类", "note": "9月龄可加，从1/4个起" },
-    { "name": "豆腐", "type": "meat", "cat": "豆制品", "note": "嫩豆腐，植物蛋白" },
-    { "name": "河虾", "type": "meat", "cat": "河鲜", "note": "去壳去虾线，剁泥" },
-    { "name": "西兰花", "type": "veg", "cat": "十字花科", "note": "焯水去农残" },
-    { "name": "菜花", "type": "veg", "cat": "十字花科", "note": "与西兰花同科" },
-    { "name": "白菜", "type": "veg", "cat": "十字花科", "note": "清甜易消化" },
-    { "name": "胡萝卜", "type": "veg", "cat": "根茎", "note": "油炒更易吸收胡萝卜素" },
-    { "name": "菠菜", "type": "veg", "cat": "绿叶菜", "note": "焯水去草酸" },
-    { "name": "油麦菜", "type": "veg", "cat": "绿叶菜", "note": "嫩叶部分" },
-    { "name": "西葫芦", "type": "veg", "cat": "瓜茄", "note": "软嫩少籽" },
-    { "name": "番茄", "type": "veg", "cat": "瓜茄", "note": "去皮去籽" },
-    { "name": "豌豆", "type": "veg", "cat": "豆科", "note": "煮熟压泥，注意颗粒" },
-    { "name": "苹果", "type": "snack", "cat": "蔷薇科", "note": "蒸熟刮泥，低敏好消化" },
-    { "name": "梨", "type": "snack", "cat": "蔷薇科", "note": "与苹果同科，润燥" },
-    { "name": "香蕉", "type": "snack", "cat": "芭蕉科", "note": "天然甜，补钾" },
-    { "name": "牛油果", "type": "snack", "cat": "樟科", "note": "富含健康脂肪，压泥" },
-    { "name": "蓝莓", "type": "snack", "cat": "莓果", "note": "抗氧化，对半切防噎" },
-    { "name": "酸奶", "type": "snack", "cat": "乳制品", "note": "无糖原味，补益生菌" },
-    { "name": "奶酪", "type": "snack", "cat": "乳制品", "note": "与酸奶同科，高钙" },
-    { "name": "火龙果", "type": "snack", "cat": "仙人掌科", "note": "软熟果肉切大块，富含膳食纤维" }
+    {
+      "name": "婴儿米粉",
+      "type": "staple",
+      "cat": "谷物",
+      "introAge": 6,
+      "note": "最早的第一口辅食，铁强化优先"
+    },
+    {
+      "name": "大米粥",
+      "type": "staple",
+      "cat": "谷物",
+      "introAge": 6,
+      "note": "软烂好消化"
+    },
+    {
+      "name": "软面条",
+      "type": "staple",
+      "cat": "谷物",
+      "introAge": 7,
+      "note": "掰短煮烂"
+    },
+    {
+      "name": "燕麦粥",
+      "type": "staple",
+      "cat": "谷物",
+      "introAge": 9,
+      "note": "选无糖原味燕麦"
+    },
+    {
+      "name": "小米粥",
+      "type": "staple",
+      "cat": "谷物",
+      "introAge": 7,
+      "note": "温和养胃"
+    },
+    {
+      "name": "土豆",
+      "type": "staple",
+      "cat": "薯类",
+      "introAge": 6,
+      "note": "蒸熟压泥"
+    },
+    {
+      "name": "红薯",
+      "type": "staple",
+      "cat": "薯类",
+      "introAge": 7,
+      "note": "适量，易胀气"
+    },
+    {
+      "name": "山药",
+      "type": "staple",
+      "cat": "薯类",
+      "introAge": 7,
+      "note": "健脾，蒸泥"
+    },
+    {
+      "name": "南瓜",
+      "type": "staple",
+      "cat": "瓜茄",
+      "introAge": 6,
+      "note": "天然甜，宝宝爱"
+    },
+    {
+      "name": "玉米",
+      "type": "staple",
+      "cat": "禾本科",
+      "introAge": 10,
+      "note": "取玉米粒压泥，注意颗粒防噎"
+    },
+    {
+      "name": "鸡肉",
+      "type": "meat",
+      "cat": "鸡肉",
+      "introAge": 7,
+      "note": "去皮去脂，剁碎"
+    },
+    {
+      "name": "鸭肉",
+      "type": "meat",
+      "cat": "鸭肉",
+      "introAge": 8,
+      "note": "去皮去脂，剁碎"
+    },
+    {
+      "name": "兔肉",
+      "type": "meat",
+      "cat": "兔肉",
+      "introAge": 9,
+      "note": "瘦肉剁碎，低敏"
+    },
+    {
+      "name": "猪肉",
+      "type": "meat",
+      "cat": "猪肉",
+      "introAge": 7,
+      "note": "选瘦肉部位"
+    },
+    {
+      "name": "牛肉",
+      "type": "meat",
+      "cat": "牛肉",
+      "introAge": 8,
+      "note": "富铁，补铁首选"
+    },
+    {
+      "name": "羊肉",
+      "type": "meat",
+      "cat": "羊肉",
+      "introAge": 10,
+      "note": "去脂剁碎，观察过敏"
+    },
+    {
+      "name": "猪肝",
+      "type": "meat",
+      "cat": "内脏",
+      "introAge": 9,
+      "note": "每周1–2次，补铁补维A"
+    },
+    {
+      "name": "三文鱼",
+      "type": "meat",
+      "cat": "鱼类",
+      "introAge": 8,
+      "note": "富含DHA，蒸熟去刺"
+    },
+    {
+      "name": "鳕鱼",
+      "type": "meat",
+      "cat": "鱼类",
+      "introAge": 8,
+      "note": "低汞，肉质细嫩"
+    },
+    {
+      "name": "蛋黄",
+      "type": "meat",
+      "cat": "蛋类",
+      "introAge": 9,
+      "note": "9月龄可加，从1/4个起"
+    },
+    {
+      "name": "整蛋",
+      "type": "meat",
+      "cat": "蛋类",
+      "introAge": 12,
+      "note": "蛋清满1岁再引入，从熟全蛋少量试"
+    },
+    {
+      "name": "豆腐",
+      "type": "meat",
+      "cat": "豆制品",
+      "introAge": 8,
+      "note": "嫩豆腐，植物蛋白"
+    },
+    {
+      "name": "河虾",
+      "type": "meat",
+      "cat": "河鲜",
+      "introAge": 10,
+      "note": "去壳去虾线，剁泥"
+    },
+    {
+      "name": "带壳虾",
+      "type": "meat",
+      "cat": "甲壳",
+      "introAge": 12,
+      "note": "带壳海鲜满1岁，密切观察过敏"
+    },
+    {
+      "name": "西兰花",
+      "type": "veg",
+      "cat": "十字花科",
+      "introAge": 6,
+      "note": "焯水去农残"
+    },
+    {
+      "name": "菜花",
+      "type": "veg",
+      "cat": "十字花科",
+      "introAge": 9,
+      "note": "与西兰花同科"
+    },
+    {
+      "name": "白菜",
+      "type": "veg",
+      "cat": "十字花科",
+      "introAge": 9,
+      "note": "清甜易消化"
+    },
+    {
+      "name": "胡萝卜",
+      "type": "veg",
+      "cat": "根茎",
+      "introAge": 6,
+      "note": "油炒更易吸收胡萝卜素"
+    },
+    {
+      "name": "菠菜",
+      "type": "veg",
+      "cat": "绿叶菜",
+      "introAge": 7,
+      "note": "焯水去草酸"
+    },
+    {
+      "name": "油麦菜",
+      "type": "veg",
+      "cat": "绿叶菜",
+      "introAge": 8,
+      "note": "嫩叶部分"
+    },
+    {
+      "name": "西葫芦",
+      "type": "veg",
+      "cat": "瓜茄",
+      "introAge": 8,
+      "note": "软嫩少籽"
+    },
+    {
+      "name": "番茄",
+      "type": "veg",
+      "cat": "瓜茄",
+      "introAge": 8,
+      "note": "去皮去籽"
+    },
+    {
+      "name": "茄子",
+      "type": "veg",
+      "cat": "茄科",
+      "introAge": 10,
+      "note": "蒸熟软烂，去蒂"
+    },
+    {
+      "name": "黄瓜",
+      "type": "veg",
+      "cat": "葫芦科",
+      "introAge": 10,
+      "note": "去皮去籽，清爽补水"
+    },
+    {
+      "name": "豌豆",
+      "type": "veg",
+      "cat": "豆科",
+      "introAge": 8,
+      "note": "煮熟压泥，注意颗粒"
+    },
+    {
+      "name": "芦笋",
+      "type": "veg",
+      "cat": "天门冬科",
+      "introAge": 10,
+      "note": "嫩尖焯熟，膳食纤维丰富"
+    },
+    {
+      "name": "莲藕",
+      "type": "veg",
+      "cat": "睡莲科",
+      "introAge": 10,
+      "note": "蒸熟压泥，清甜脆嫩"
+    },
+    {
+      "name": "香菇",
+      "type": "veg",
+      "cat": "菌菇",
+      "introAge": 10,
+      "note": "焯熟剁碎，提鲜增免疫"
+    },
+    {
+      "name": "芹菜",
+      "type": "veg",
+      "cat": "伞形科",
+      "introAge": 10,
+      "note": "嫩叶部分焯熟，气味独特"
+    },
+    {
+      "name": "冬瓜",
+      "type": "veg",
+      "cat": "葫芦科",
+      "introAge": 10,
+      "note": "清淡利尿，煮汤去燥"
+    },
+    {
+      "name": "苹果",
+      "type": "snack",
+      "cat": "蔷薇科",
+      "introAge": 6,
+      "note": "蒸熟刮泥，低敏好消化"
+    },
+    {
+      "name": "梨",
+      "type": "snack",
+      "cat": "蔷薇科",
+      "introAge": 7,
+      "note": "与苹果同科，润燥"
+    },
+    {
+      "name": "香蕉",
+      "type": "snack",
+      "cat": "芭蕉科",
+      "introAge": 6,
+      "note": "天然甜，补钾"
+    },
+    {
+      "name": "牛油果",
+      "type": "snack",
+      "cat": "樟科",
+      "introAge": 7,
+      "note": "富含健康脂肪，压泥"
+    },
+    {
+      "name": "蓝莓",
+      "type": "snack",
+      "cat": "莓果",
+      "introAge": 8,
+      "note": "抗氧化，对半切防噎"
+    },
+    {
+      "name": "酸奶",
+      "type": "snack",
+      "cat": "乳制品",
+      "introAge": 8,
+      "note": "无糖原味，补益生菌"
+    },
+    {
+      "name": "奶酪",
+      "type": "snack",
+      "cat": "乳制品",
+      "introAge": 9,
+      "note": "无盐软奶酪，高钙"
+    },
+    {
+      "name": "火龙果",
+      "type": "snack",
+      "cat": "仙人掌科",
+      "introAge": 10,
+      "note": "软熟果肉切大块，富含膳食纤维"
+    }
   ],
   "DISHES": [
-    { "title": "雪梨山药西兰花瘦肉粥", "uses": ["梨", "山药", "西兰花", "猪肉", "大米粥"], "mealTime": "morning", "egg": false },
-    { "title": "菠菜猪肝碎碎面", "uses": ["菠菜", "猪肝", "软面条"], "mealTime": "morning", "egg": false },
-    { "title": "胡萝卜牛肉米粉", "uses": ["胡萝卜", "牛肉", "婴儿米粉"], "mealTime": "morning", "egg": false },
-    { "title": "番茄土豆牛肉粥", "uses": ["番茄", "土豆", "牛肉", "大米粥"], "mealTime": "morning", "egg": false },
-    { "title": "西葫芦牛肉面", "uses": ["西葫芦", "牛肉", "软面条"], "mealTime": "morning", "egg": false },
-    { "title": "山药菠菜瘦肉粥", "uses": ["山药", "菠菜", "猪肉", "大米粥"], "mealTime": "morning", "egg": false },
-    { "title": "蛋黄西兰花瘦肉碎碎面", "uses": ["蛋黄", "西兰花", "猪肉", "软面条"], "mealTime": "morning", "egg": true },
-    { "title": "蛋黄胡萝卜牛肉米粉", "uses": ["蛋黄", "胡萝卜", "牛肉", "婴儿米粉"], "mealTime": "morning", "egg": true },
-    { "title": "蛋黄菠菜瘦肉粥", "uses": ["蛋黄", "菠菜", "猪肉", "大米粥"], "mealTime": "morning", "egg": true },
-    { "title": "蛋黄番茄牛肉碎面", "uses": ["蛋黄", "番茄", "牛肉", "软面条"], "mealTime": "morning", "egg": true },
-    { "title": "西蓝花鳕鱼米粉", "uses": ["西兰花", "鳕鱼", "婴儿米粉"], "mealTime": "afternoon", "egg": false },
-    { "title": "菠菜鸡肉碎碎面", "uses": ["菠菜", "鸡肉", "软面条"], "mealTime": "afternoon", "egg": false },
-    { "title": "白菜三文鱼粥", "uses": ["白菜", "三文鱼", "大米粥"], "mealTime": "afternoon", "egg": false },
-    { "title": "西兰花鸡胸肉面", "uses": ["西兰花", "鸡肉", "软面条"], "mealTime": "afternoon", "egg": false },
-    { "title": "胡萝卜鳕鱼粥", "uses": ["胡萝卜", "鳕鱼", "大米粥"], "mealTime": "afternoon", "egg": false },
-    { "title": "番茄鱼肉碎面", "uses": ["番茄", "三文鱼", "软面条"], "mealTime": "afternoon", "egg": false },
-    { "title": "豆腐小白菜面", "uses": ["豆腐", "白菜", "软面条"], "mealTime": "afternoon", "egg": false },
-    { "title": "南瓜西兰花鸡肉小米粥", "uses": ["南瓜", "西兰花", "鸡肉", "小米粥"], "mealTime": "afternoon", "egg": false },
-    { "title": "三文鱼蔬菜粥", "uses": ["三文鱼", "胡萝卜", "大米粥"], "mealTime": "any", "egg": false },
-    { "title": "鸡肉蔬菜粥", "uses": ["鸡肉", "西兰花", "大米粥"], "mealTime": "any", "egg": false },
-    { "title": "牛肉蔬菜面", "uses": ["牛肉", "西兰花", "软面条"], "mealTime": "any", "egg": false }
+    {
+      "title": "雪梨山药西兰花瘦肉粥",
+      "uses": [
+        "梨",
+        "山药",
+        "西兰花",
+        "猪肉",
+        "大米粥"
+      ],
+      "mealTime": "morning",
+      "egg": false
+    },
+    {
+      "title": "菠菜猪肝碎碎面",
+      "uses": [
+        "菠菜",
+        "猪肝",
+        "软面条"
+      ],
+      "mealTime": "morning",
+      "egg": false
+    },
+    {
+      "title": "胡萝卜牛肉米粉",
+      "uses": [
+        "胡萝卜",
+        "牛肉",
+        "婴儿米粉"
+      ],
+      "mealTime": "morning",
+      "egg": false
+    },
+    {
+      "title": "番茄土豆牛肉粥",
+      "uses": [
+        "番茄",
+        "土豆",
+        "牛肉",
+        "大米粥"
+      ],
+      "mealTime": "morning",
+      "egg": false
+    },
+    {
+      "title": "西葫芦牛肉面",
+      "uses": [
+        "西葫芦",
+        "牛肉",
+        "软面条"
+      ],
+      "mealTime": "morning",
+      "egg": false
+    },
+    {
+      "title": "山药菠菜瘦肉粥",
+      "uses": [
+        "山药",
+        "菠菜",
+        "猪肉",
+        "大米粥"
+      ],
+      "mealTime": "morning",
+      "egg": false
+    },
+    {
+      "title": "蛋黄西兰花瘦肉碎碎面",
+      "uses": [
+        "蛋黄",
+        "西兰花",
+        "猪肉",
+        "软面条"
+      ],
+      "mealTime": "morning",
+      "egg": true
+    },
+    {
+      "title": "蛋黄胡萝卜牛肉米粉",
+      "uses": [
+        "蛋黄",
+        "胡萝卜",
+        "牛肉",
+        "婴儿米粉"
+      ],
+      "mealTime": "morning",
+      "egg": true
+    },
+    {
+      "title": "蛋黄菠菜瘦肉粥",
+      "uses": [
+        "蛋黄",
+        "菠菜",
+        "猪肉",
+        "大米粥"
+      ],
+      "mealTime": "morning",
+      "egg": true
+    },
+    {
+      "title": "蛋黄番茄牛肉碎面",
+      "uses": [
+        "蛋黄",
+        "番茄",
+        "牛肉",
+        "软面条"
+      ],
+      "mealTime": "morning",
+      "egg": true
+    },
+    {
+      "title": "西蓝花鳕鱼米粉",
+      "uses": [
+        "西兰花",
+        "鳕鱼",
+        "婴儿米粉"
+      ],
+      "mealTime": "afternoon",
+      "egg": false
+    },
+    {
+      "title": "菠菜鸡肉碎碎面",
+      "uses": [
+        "菠菜",
+        "鸡肉",
+        "软面条"
+      ],
+      "mealTime": "afternoon",
+      "egg": false
+    },
+    {
+      "title": "白菜三文鱼粥",
+      "uses": [
+        "白菜",
+        "三文鱼",
+        "大米粥"
+      ],
+      "mealTime": "afternoon",
+      "egg": false
+    },
+    {
+      "title": "西兰花鸡肉面",
+      "uses": [
+        "西兰花",
+        "鸡肉",
+        "软面条"
+      ],
+      "mealTime": "afternoon",
+      "egg": false
+    },
+    {
+      "title": "胡萝卜鳕鱼粥",
+      "uses": [
+        "胡萝卜",
+        "鳕鱼",
+        "大米粥"
+      ],
+      "mealTime": "afternoon",
+      "egg": false
+    },
+    {
+      "title": "番茄鱼肉碎面",
+      "uses": [
+        "番茄",
+        "三文鱼",
+        "软面条"
+      ],
+      "mealTime": "afternoon",
+      "egg": false
+    },
+    {
+      "title": "豆腐小白菜面",
+      "uses": [
+        "豆腐",
+        "白菜",
+        "软面条"
+      ],
+      "mealTime": "afternoon",
+      "egg": false
+    },
+    {
+      "title": "南瓜西兰花鸡肉小米粥",
+      "uses": [
+        "南瓜",
+        "西兰花",
+        "鸡肉",
+        "小米粥"
+      ],
+      "mealTime": "afternoon",
+      "egg": false
+    },
+    {
+      "title": "三文鱼蔬菜粥",
+      "uses": [
+        "三文鱼",
+        "胡萝卜",
+        "大米粥"
+      ],
+      "mealTime": "any",
+      "egg": false
+    },
+    {
+      "title": "鸡肉蔬菜粥",
+      "uses": [
+        "鸡肉",
+        "西兰花",
+        "大米粥"
+      ],
+      "mealTime": "any",
+      "egg": false
+    },
+    {
+      "title": "牛肉蔬菜面",
+      "uses": [
+        "牛肉",
+        "西兰花",
+        "软面条"
+      ],
+      "mealTime": "any",
+      "egg": false
+    }
   ],
   "SNACK_DISHES": [
-    { "title": "牛油果香蕉泥", "uses": ["牛油果", "香蕉"] },
-    { "title": "苹果山药泥", "uses": ["苹果", "山药"] },
-    { "title": "蓝莓酸奶", "uses": ["蓝莓", "酸奶"] },
-    { "title": "香蕉酸奶", "uses": ["香蕉", "酸奶"] },
-    { "title": "奶酪土豆泥", "uses": ["奶酪", "土豆"] }
+    {
+      "title": "牛油果香蕉泥",
+      "uses": [
+        "牛油果",
+        "香蕉"
+      ]
+    },
+    {
+      "title": "苹果山药泥",
+      "uses": [
+        "苹果",
+        "山药"
+      ]
+    },
+    {
+      "title": "蓝莓酸奶",
+      "uses": [
+        "蓝莓",
+        "酸奶"
+      ]
+    },
+    {
+      "title": "香蕉酸奶",
+      "uses": [
+        "香蕉",
+        "酸奶"
+      ]
+    },
+    {
+      "title": "奶酪土豆泥",
+      "uses": [
+        "奶酪",
+        "土豆"
+      ]
+    }
   ],
-  "EGG_FINGER": { "name": "水煮蛋黄（手指食物）", "type": "meat", "note": "蛋黄煮熟后掰成小块，让宝宝自己抓握进食，锻炼手眼协调与自主进食能力" },
+  "EGG_FINGER": {
+    "name": "水煮蛋黄（手指食物）",
+    "type": "meat",
+    "note": "蛋黄煮熟后掰成小块，让宝宝自己抓握进食，锻炼手眼协调与自主进食能力"
+  },
   "FINGER_SNACKS": [
-    { "title": "蒸红薯条", "uses": ["红薯"], "type": "staple", "cat": "薯类", "note": "红薯切拇指粗长条，蒸熟至软糯，天然甜味的手指食物" },
-    { "title": "蒸胡萝卜条", "uses": ["胡萝卜"], "type": "veg", "cat": "根茎", "note": "胡萝卜切条蒸熟，软硬适中，锻炼抓握" },
-    { "title": "蒸西兰花朵", "uses": ["西兰花"], "type": "veg", "cat": "十字花科", "note": "取小朵焯熟，大小刚好一手抓" },
-    { "title": "牛油果条", "uses": ["牛油果"], "type": "snack", "cat": "樟科", "note": "熟牛油果纵切长条，软糯入口即化" },
-    { "title": "蒸苹果条", "uses": ["苹果"], "type": "snack", "cat": "蔷薇科", "note": "苹果带皮切条蒸软，防噎又开胃" },
-    { "title": "蒸山药条", "uses": ["山药"], "type": "staple", "cat": "薯类", "note": "山药切条蒸熟，健脾软糯" },
-    { "title": "蒸南瓜条", "uses": ["南瓜"], "type": "staple", "cat": "瓜茄", "note": "南瓜切条蒸软，天然清甜" },
-    { "title": "蒸土豆条", "uses": ["土豆"], "type": "staple", "cat": "薯类", "note": "土豆切条蒸熟，百搭手指食物" },
-    { "title": "火龙果块", "uses": ["火龙果"], "type": "snack", "cat": "仙人掌科", "note": "取软熟果肉切大块，颜色鲜艳吸引宝宝" },
-    { "title": "香蕉块", "uses": ["香蕉"], "type": "snack", "cat": "芭蕉科", "note": "熟香蕉切大块，软糯好抓" },
-    { "title": "软奶酪条", "uses": ["奶酪"], "type": "snack", "cat": "乳制品", "note": "选无盐软奶酪切条，高钙手指食物" }
+    {
+      "title": "蒸红薯条",
+      "uses": [
+        "红薯"
+      ],
+      "type": "staple",
+      "cat": "薯类",
+      "note": "红薯切拇指粗长条，蒸熟至软糯，天然甜味的手指食物"
+    },
+    {
+      "title": "蒸胡萝卜条",
+      "uses": [
+        "胡萝卜"
+      ],
+      "type": "veg",
+      "cat": "根茎",
+      "note": "胡萝卜切条蒸熟，软硬适中，锻炼抓握"
+    },
+    {
+      "title": "蒸西兰花朵",
+      "uses": [
+        "西兰花"
+      ],
+      "type": "veg",
+      "cat": "十字花科",
+      "note": "取小朵焯熟，大小刚好一手抓"
+    },
+    {
+      "title": "牛油果条",
+      "uses": [
+        "牛油果"
+      ],
+      "type": "snack",
+      "cat": "樟科",
+      "note": "熟牛油果纵切长条，软糯入口即化"
+    },
+    {
+      "title": "蒸苹果条",
+      "uses": [
+        "苹果"
+      ],
+      "type": "snack",
+      "cat": "蔷薇科",
+      "note": "苹果带皮切条蒸软，防噎又开胃"
+    },
+    {
+      "title": "蒸山药条",
+      "uses": [
+        "山药"
+      ],
+      "type": "staple",
+      "cat": "薯类",
+      "note": "山药切条蒸熟，健脾软糯"
+    },
+    {
+      "title": "蒸南瓜条",
+      "uses": [
+        "南瓜"
+      ],
+      "type": "staple",
+      "cat": "瓜茄",
+      "note": "南瓜切条蒸软，天然清甜"
+    },
+    {
+      "title": "蒸土豆条",
+      "uses": [
+        "土豆"
+      ],
+      "type": "staple",
+      "cat": "薯类",
+      "note": "土豆切条蒸熟，百搭手指食物"
+    },
+    {
+      "title": "火龙果块",
+      "uses": [
+        "火龙果"
+      ],
+      "type": "snack",
+      "cat": "仙人掌科",
+      "note": "取软熟果肉切大块，颜色鲜艳吸引宝宝"
+    },
+    {
+      "title": "香蕉块",
+      "uses": [
+        "香蕉"
+      ],
+      "type": "snack",
+      "cat": "芭蕉科",
+      "note": "熟香蕉切大块，软糯好抓"
+    },
+    {
+      "title": "软奶酪条",
+      "uses": [
+        "奶酪"
+      ],
+      "type": "snack",
+      "cat": "乳制品",
+      "note": "选无盐软奶酪切条，高钙手指食物"
+    }
   ],
-  "NEW_FOODS": [
-    { "name": "婴儿米粉", "type": "staple", "cat": "谷物", "introAge": 6, "note": "铁强化第一口辅食，由稀到稠" },
-    { "name": "大米粥", "type": "staple", "cat": "谷物", "introAge": 6, "note": "最不易过敏的初尝主食" },
-    { "name": "西兰花", "type": "veg", "cat": "十字花科", "introAge": 6, "note": "富含维C，焯水去农残" },
-    { "name": "胡萝卜", "type": "veg", "cat": "根茎", "introAge": 6, "note": "胡萝卜素护眼，油炒更易吸收" },
-    { "name": "苹果", "type": "snack", "cat": "蔷薇科", "introAge": 6, "note": "蒸熟刮泥，低敏好消化" },
-    { "name": "香蕉", "type": "snack", "cat": "芭蕉科", "introAge": 6, "note": "天然甜，补钾，直接压泥" },
-    { "name": "南瓜", "type": "staple", "cat": "瓜茄", "introAge": 6, "note": "天然甜，宝宝接受度高" },
-    { "name": "土豆", "type": "staple", "cat": "薯类", "introAge": 6, "note": "蒸熟压泥，温和好消化" },
-    { "name": "菠菜", "type": "veg", "cat": "绿叶菜", "introAge": 7, "note": "焯水去草酸，补铁" },
-    { "name": "鸡胸肉", "type": "meat", "cat": "禽肉", "introAge": 7, "note": "去皮去脂剁碎，白肉首选" },
-    { "name": "猪肉", "type": "meat", "cat": "畜肉", "introAge": 7, "note": "选瘦肉部位，补铁" },
-    { "name": "牛油果", "type": "snack", "cat": "樟科", "introAge": 7, "note": "健康脂肪，压泥顺滑" },
-    { "name": "红薯", "type": "staple", "cat": "薯类", "introAge": 7, "note": "适量，蒸熟压泥" },
-    { "name": "山药", "type": "staple", "cat": "薯类", "introAge": 7, "note": "健脾，蒸泥" },
-    { "name": "梨", "type": "snack", "cat": "蔷薇科", "introAge": 7, "note": "润燥，蒸熟刮泥" },
-    { "name": "小米粥", "type": "staple", "cat": "谷物", "introAge": 7, "note": "温和养胃的杂粮" },
-    { "name": "软面条", "type": "staple", "cat": "谷物", "introAge": 7, "note": "掰短煮烂，锻炼咀嚼" },
-    { "name": "牛肉", "type": "meat", "cat": "畜肉", "introAge": 8, "note": "富铁，补铁主力" },
-    { "name": "鳕鱼", "type": "meat", "cat": "鱼类", "introAge": 8, "note": "低汞，肉质细嫩" },
-    { "name": "三文鱼", "type": "meat", "cat": "鱼类", "introAge": 8, "note": "富含DHA，蒸熟去刺" },
-    { "name": "豆腐", "type": "meat", "cat": "豆制品", "introAge": 8, "note": "嫩豆腐，植物蛋白" },
-    { "name": "豌豆", "type": "veg", "cat": "豆科", "introAge": 8, "note": "煮熟压泥，注意颗粒防噎" },
-    { "name": "番茄", "type": "veg", "cat": "瓜茄", "introAge": 8, "note": "去皮去籽，酸甜开胃" },
-    { "name": "西葫芦", "type": "veg", "cat": "瓜茄", "introAge": 8, "note": "软嫩少籽，易接受" },
-    { "name": "酸奶", "type": "snack", "cat": "乳制品", "introAge": 8, "note": "无糖原味，补益生菌" },
-    { "name": "蓝莓", "type": "snack", "cat": "莓果", "introAge": 8, "note": "抗氧化，对半切防噎" },
-    { "name": "蛋黄", "type": "meat", "cat": "蛋类", "introAge": 9, "note": "从1/4个起，补铁补卵磷脂" },
-    { "name": "猪肝", "type": "meat", "cat": "内脏", "introAge": 9, "note": "每周1–2次，补铁补维A" },
-    { "name": "燕麦粥", "type": "staple", "cat": "谷物", "introAge": 9, "note": "无糖原味燕麦，高纤维" },
-    { "name": "奶酪", "type": "snack", "cat": "乳制品", "introAge": 9, "note": "无盐软奶酪，高钙" },
-    { "name": "白菜", "type": "veg", "cat": "十字花科", "introAge": 9, "note": "清甜易消化" },
-    { "name": "菜花", "type": "veg", "cat": "十字花科", "introAge": 9, "note": "与西兰花同科，换着吃" },
-    { "name": "河虾", "type": "meat", "cat": "河鲜", "introAge": 10, "note": "去壳去虾线剁泥，观察过敏" },
-    { "name": "芦笋", "type": "veg", "cat": "天门冬科", "introAge": 10, "note": "嫩尖焯熟，膳食纤维丰富" },
-    { "name": "莲藕", "type": "veg", "cat": "睡莲科", "introAge": 10, "note": "蒸熟压泥，清甜脆嫩" },
-    { "name": "玉米", "type": "staple", "cat": "禾本科", "introAge": 10, "note": "取玉米粒压泥，注意颗粒" },
-    { "name": "香菇", "type": "veg", "cat": "菌菇", "introAge": 10, "note": "焯熟剁碎，提鲜增免疫" },
-    { "name": "芹菜", "type": "veg", "cat": "伞形科", "introAge": 10, "note": "嫩叶部分焯熟，气味独特" },
-    { "name": "冬瓜", "type": "veg", "cat": "葫芦科", "introAge": 10, "note": "清淡利尿，煮汤去燥" },
-    { "name": "火龙果", "type": "snack", "cat": "仙人掌科", "introAge": 10, "note": "软熟果肉，富含膳食纤维" },
-    { "name": "整蛋", "type": "meat", "cat": "蛋类", "introAge": 12, "note": "蛋清满1岁再引入，从熟全蛋少量试" },
-      { "name": "带壳虾", "type": "meat", "cat": "甲壳", "introAge": 12, "note": "带壳海鲜满1岁，密切观察过敏" }
-    ],
-    "CONFLICTS": [
-      {
-        "a": ["菠菜"],
-        "b": ["豆腐", "奶酪", "酸奶"],
-        "level": "caution",
-        "reason": "菠菜含较多草酸，会与豆腐/奶酪/酸奶里的钙结合成难吸收的草酸钙，降低补钙效果；长期大量同食也不利。建议菠菜先焯水去草酸，且高钙食物与菠菜错开时段吃。"
-      }
-    ]
-  }
+  "CONFLICTS": [
+    {
+      "a": [
+        "菠菜"
+      ],
+      "b": [
+        "豆腐",
+        "奶酪",
+        "酸奶"
+      ],
+      "level": "caution",
+      "reason": "菠菜含较多草酸，会与豆腐/奶酪/酸奶里的钙结合成难吸收的草酸钙，降低补钙效果；长期大量同食也不利。建议菠菜先焯水去草酸，且高钙食物与菠菜错开时段吃。"
+    }
+  ]
+}

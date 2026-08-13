@@ -197,9 +197,14 @@
     <!-- ① 排敏录入 -->
     <section id="page-input">
       <div class="card">
-        <h2>🥄 录入已排敏辅食</h2>
-        <p class="hint">点击食物即可标记为「已排敏」。同一科属的其他食物会<b>自动视为无需排敏</b>（如排敏了西兰花，菜花、白菜等同科属即安全）。</p>
+        <h2>🥄 记录已排敏辅食</h2>
+        <p class="hint">点击下面食物，即标记为「已排敏」并记入辅食库；<b>同科属自动视为安全</b>（如排敏西兰花，菜花、白菜等同科即免排敏）。已排敏的会立刻从这里消失，并可在下方随时撤销。</p>
         <div id="foodGroups"></div>
+      </div>
+      <div class="card">
+        <h2>✅ 已排敏（点按可撤销）</h2>
+        <p class="hint">这里是你直接标记过的食物，点一下即可撤销（撤销后同类覆盖也会解除）。</p>
+        <div class="lib-items" id="testedChips"></div>
       </div>
       <div class="card">
         <h2>📚 我的安全辅食库</h2>
@@ -231,14 +236,18 @@
         </div>
       </div>
       <div class="card data-card">
-        <h2>⚙️ 联网菜谱源（随时更新菜谱）</h2>
+        <h2>🔄 菜谱更新（一般不用管）</h2>
+        <p class="hint">菜谱库默认使用 App 内置版本，也能联网获取最新版（以后我更新了菜谱，你点一下「检查更新」就能用上，<b>无需重新下载</b>）。一般保持默认即可。</p>
         <p class="data-status" id="dataStatus">加载中…</p>
-        <input id="dataUrl" placeholder="留空使用内置菜谱，或粘贴远程 data.json 网址" />
         <div class="btn row">
-          <button class="btn small" id="saveUrl" style="flex:1">保存并刷新</button>
+          <button class="btn small" id="checkUpdate" style="flex:1">🔄 检查更新</button>
           <button class="btn ghost small" id="resetUrl" style="flex:1">恢复内置</button>
         </div>
-        <p class="foot-note">把菜谱/食材维护成一个 <b>data.json</b> 并托管到可公开访问的网址（如 GitHub Pages / 对象存储），粘贴到这里即可联网随时更新，无需改代码。</p>
+        <details style="margin-top:8px">
+          <summary style="font-size:12.5px;color:var(--muted);cursor:pointer">高级：自定义菜谱网址</summary>
+          <input id="dataUrl" placeholder="留空使用内置菜谱，或粘贴远程 data.json 网址" style="margin-top:8px" />
+          <button class="btn ghost small" id="saveUrl" style="margin-top:8px">保存并刷新</button>
+        </details>
       </div>
       <div class="card">
         <h2>👨‍👩‍👧 家人共享（多人协同）</h2>
@@ -267,14 +276,13 @@
     <section id="page-menu" style="display:none">
       <div class="card" id="profileCard">
         <h2>👶 宝宝信息</h2>
-        <div class="profile-row">
-          <div class="field">
-            <label>宝宝生日</label>
-            <input type="date" id="birthMenu" />
-          </div>
-          <div class="agebox">
-            <div class="stat" style="margin:0"><div class="num" id="ageShow" style="font-size:20px">—</div><div class="lab">当前月龄</div></div>
-          </div>
+        <div class="field" style="margin-bottom:12px">
+          <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:5px">🎂 宝宝生日</label>
+          <input type="date" id="birthMenu" style="font-size:16px" />
+        </div>
+        <div class="stats" style="margin-bottom:4px">
+          <div class="stat"><div class="num" id="ageShow" style="font-size:24px">—</div><div class="lab">当前月龄</div></div>
+          <div class="stat"><div class="num" id="mealShow" style="font-size:17px">—</div><div class="lab">每日餐次</div></div>
         </div>
         <p class="hint" id="schDesc" style="margin:10px 0 0"></p>
       </div>
@@ -292,11 +300,6 @@
         <h2>🗓 未来 7 天菜单</h2>
         <p class="hint">每餐都是搭配好的可口辅食：上午红肉+蛋黄（蛋黄入菜或单独做手指食物）、下午白肉+鱼，并按月龄加入加餐，尽量错开相邻日重复，保证食材多样。</p>
         <div class="week-plan" id="weekPlan"></div>
-      </div>
-      <div class="card" id="fingerCard">
-        <h2>✋ 手指食物（锻炼抓握）</h2>
-        <p class="hint">切长条/大块、蒸煮软烂，让宝宝自己抓着吃，锻炼手眼协调。<b>1 岁前避免圆形硬块、整颗葡萄等防噎食物。</b></p>
-        <div id="fingerList"></div>
       </div>
       <div class="card">
         <h2>💡 喂养小贴士</h2>
@@ -344,41 +347,54 @@
 /* ============ 内置兜底数据（联网失败时使用，可离线） ============ */
 const EMBED = {
   "BASE_FOODS": [
-    { "name": "婴儿米粉", "type": "staple", "cat": "谷物", "note": "最早的第一口辅食，铁强化优先" },
-    { "name": "大米粥", "type": "staple", "cat": "谷物", "note": "软烂好消化" },
-    { "name": "软面条", "type": "staple", "cat": "谷物", "note": "掰短煮烂" },
-    { "name": "燕麦粥", "type": "staple", "cat": "谷物", "note": "选无糖原味燕麦" },
-    { "name": "小米粥", "type": "staple", "cat": "谷物", "note": "温和养胃" },
-    { "name": "土豆", "type": "staple", "cat": "薯类", "note": "蒸熟压泥" },
-    { "name": "红薯", "type": "staple", "cat": "薯类", "note": "适量，易胀气" },
-    { "name": "山药", "type": "staple", "cat": "薯类", "note": "健脾，蒸泥" },
-    { "name": "南瓜", "type": "staple", "cat": "瓜茄", "note": "天然甜，宝宝爱" },
-    { "name": "鸡肉", "type": "meat", "cat": "禽肉", "note": "去皮去脂，剁碎" },
-    { "name": "猪肉", "type": "meat", "cat": "畜肉", "note": "选瘦肉部位" },
-    { "name": "牛肉", "type": "meat", "cat": "畜肉", "note": "富铁，补铁首选" },
-    { "name": "猪肝", "type": "meat", "cat": "内脏", "note": "每周1–2次，补铁补维A" },
-    { "name": "三文鱼", "type": "meat", "cat": "鱼类", "note": "富含DHA，蒸熟去刺" },
-    { "name": "鳕鱼", "type": "meat", "cat": "鱼类", "note": "低汞，肉质细嫩" },
-    { "name": "蛋黄", "type": "meat", "cat": "蛋类", "note": "9月龄可加，从1/4个起" },
-    { "name": "豆腐", "type": "meat", "cat": "豆制品", "note": "嫩豆腐，植物蛋白" },
-    { "name": "河虾", "type": "meat", "cat": "河鲜", "note": "去壳去虾线，剁泥" },
-    { "name": "西兰花", "type": "veg", "cat": "十字花科", "note": "焯水去农残" },
-    { "name": "菜花", "type": "veg", "cat": "十字花科", "note": "与西兰花同科" },
-    { "name": "白菜", "type": "veg", "cat": "十字花科", "note": "清甜易消化" },
-    { "name": "胡萝卜", "type": "veg", "cat": "根茎", "note": "油炒更易吸收胡萝卜素" },
-    { "name": "菠菜", "type": "veg", "cat": "绿叶菜", "note": "焯水去草酸" },
-    { "name": "油麦菜", "type": "veg", "cat": "绿叶菜", "note": "嫩叶部分" },
-    { "name": "西葫芦", "type": "veg", "cat": "瓜茄", "note": "软嫩少籽" },
-    { "name": "番茄", "type": "veg", "cat": "瓜茄", "note": "去皮去籽" },
-    { "name": "豌豆", "type": "veg", "cat": "豆科", "note": "煮熟压泥，注意颗粒" },
-    { "name": "苹果", "type": "snack", "cat": "蔷薇科", "note": "蒸熟刮泥，低敏好消化" },
-    { "name": "梨", "type": "snack", "cat": "蔷薇科", "note": "与苹果同科，润燥" },
-    { "name": "香蕉", "type": "snack", "cat": "芭蕉科", "note": "天然甜，补钾" },
-    { "name": "牛油果", "type": "snack", "cat": "樟科", "note": "富含健康脂肪，压泥" },
-    { "name": "蓝莓", "type": "snack", "cat": "莓果", "note": "抗氧化，对半切防噎" },
-    { "name": "酸奶", "type": "snack", "cat": "乳制品", "note": "无糖原味，补益生菌" },
-    { "name": "奶酪", "type": "snack", "cat": "乳制品", "note": "与酸奶同科，高钙" },
-    { "name": "火龙果", "type": "snack", "cat": "仙人掌科", "note": "软熟果肉切大块，富含膳食纤维" }
+    { "name": "婴儿米粉", "type": "staple", "cat": "谷物", "introAge": 6, "note": "最早的第一口辅食，铁强化优先" },
+    { "name": "大米粥", "type": "staple", "cat": "谷物", "introAge": 6, "note": "软烂好消化" },
+    { "name": "软面条", "type": "staple", "cat": "谷物", "introAge": 7, "note": "掰短煮烂" },
+    { "name": "燕麦粥", "type": "staple", "cat": "谷物", "introAge": 9, "note": "选无糖原味燕麦" },
+    { "name": "小米粥", "type": "staple", "cat": "谷物", "introAge": 7, "note": "温和养胃" },
+    { "name": "土豆", "type": "staple", "cat": "薯类", "introAge": 6, "note": "蒸熟压泥" },
+    { "name": "红薯", "type": "staple", "cat": "薯类", "introAge": 7, "note": "适量，易胀气" },
+    { "name": "山药", "type": "staple", "cat": "薯类", "introAge": 7, "note": "健脾，蒸泥" },
+    { "name": "南瓜", "type": "staple", "cat": "瓜茄", "introAge": 6, "note": "天然甜，宝宝爱" },
+    { "name": "玉米", "type": "staple", "cat": "禾本科", "introAge": 10, "note": "取玉米粒压泥，注意颗粒防噎" },
+    { "name": "鸡肉", "type": "meat", "cat": "鸡肉", "introAge": 7, "note": "去皮去脂，剁碎" },
+    { "name": "鸭肉", "type": "meat", "cat": "鸭肉", "introAge": 8, "note": "去皮去脂，剁碎" },
+    { "name": "兔肉", "type": "meat", "cat": "兔肉", "introAge": 9, "note": "瘦肉剁碎，低敏" },
+    { "name": "猪肉", "type": "meat", "cat": "猪肉", "introAge": 7, "note": "选瘦肉部位" },
+    { "name": "牛肉", "type": "meat", "cat": "牛肉", "introAge": 8, "note": "富铁，补铁首选" },
+    { "name": "羊肉", "type": "meat", "cat": "羊肉", "introAge": 10, "note": "去脂剁碎，观察过敏" },
+    { "name": "猪肝", "type": "meat", "cat": "内脏", "introAge": 9, "note": "每周1–2次，补铁补维A" },
+    { "name": "三文鱼", "type": "meat", "cat": "鱼类", "introAge": 8, "note": "富含DHA，蒸熟去刺" },
+    { "name": "鳕鱼", "type": "meat", "cat": "鱼类", "introAge": 8, "note": "低汞，肉质细嫩" },
+    { "name": "蛋黄", "type": "meat", "cat": "蛋类", "introAge": 9, "note": "9月龄可加，从1/4个起" },
+    { "name": "整蛋", "type": "meat", "cat": "蛋类", "introAge": 12, "note": "蛋清满1岁再引入，从熟全蛋少量试" },
+    { "name": "豆腐", "type": "meat", "cat": "豆制品", "introAge": 8, "note": "嫩豆腐，植物蛋白" },
+    { "name": "河虾", "type": "meat", "cat": "河鲜", "introAge": 10, "note": "去壳去虾线，剁泥" },
+    { "name": "带壳虾", "type": "meat", "cat": "甲壳", "introAge": 12, "note": "带壳海鲜满1岁，密切观察过敏" },
+    { "name": "西兰花", "type": "veg", "cat": "十字花科", "introAge": 6, "note": "焯水去农残" },
+    { "name": "菜花", "type": "veg", "cat": "十字花科", "introAge": 9, "note": "与西兰花同科" },
+    { "name": "白菜", "type": "veg", "cat": "十字花科", "introAge": 9, "note": "清甜易消化" },
+    { "name": "胡萝卜", "type": "veg", "cat": "根茎", "introAge": 6, "note": "油炒更易吸收胡萝卜素" },
+    { "name": "菠菜", "type": "veg", "cat": "绿叶菜", "introAge": 7, "note": "焯水去草酸" },
+    { "name": "油麦菜", "type": "veg", "cat": "绿叶菜", "introAge": 8, "note": "嫩叶部分" },
+    { "name": "西葫芦", "type": "veg", "cat": "瓜茄", "introAge": 8, "note": "软嫩少籽" },
+    { "name": "番茄", "type": "veg", "cat": "瓜茄", "introAge": 8, "note": "去皮去籽" },
+    { "name": "茄子", "type": "veg", "cat": "茄科", "introAge": 10, "note": "蒸熟软烂，去蒂" },
+    { "name": "黄瓜", "type": "veg", "cat": "葫芦科", "introAge": 10, "note": "去皮去籽，清爽补水" },
+    { "name": "豌豆", "type": "veg", "cat": "豆科", "introAge": 8, "note": "煮熟压泥，注意颗粒" },
+    { "name": "芦笋", "type": "veg", "cat": "天门冬科", "introAge": 10, "note": "嫩尖焯熟，膳食纤维丰富" },
+    { "name": "莲藕", "type": "veg", "cat": "睡莲科", "introAge": 10, "note": "蒸熟压泥，清甜脆嫩" },
+    { "name": "香菇", "type": "veg", "cat": "菌菇", "introAge": 10, "note": "焯熟剁碎，提鲜增免疫" },
+    { "name": "芹菜", "type": "veg", "cat": "伞形科", "introAge": 10, "note": "嫩叶部分焯熟，气味独特" },
+    { "name": "冬瓜", "type": "veg", "cat": "葫芦科", "introAge": 10, "note": "清淡利尿，煮汤去燥" },
+    { "name": "苹果", "type": "snack", "cat": "蔷薇科", "introAge": 6, "note": "蒸熟刮泥，低敏好消化" },
+    { "name": "梨", "type": "snack", "cat": "蔷薇科", "introAge": 7, "note": "与苹果同科，润燥" },
+    { "name": "香蕉", "type": "snack", "cat": "芭蕉科", "introAge": 6, "note": "天然甜，补钾" },
+    { "name": "牛油果", "type": "snack", "cat": "樟科", "introAge": 7, "note": "富含健康脂肪，压泥" },
+    { "name": "蓝莓", "type": "snack", "cat": "莓果", "introAge": 8, "note": "抗氧化，对半切防噎" },
+    { "name": "酸奶", "type": "snack", "cat": "乳制品", "introAge": 8, "note": "无糖原味，补益生菌" },
+    { "name": "奶酪", "type": "snack", "cat": "乳制品", "introAge": 9, "note": "无盐软奶酪，高钙" },
+    { "name": "火龙果", "type": "snack", "cat": "仙人掌科", "introAge": 10, "note": "软熟果肉切大块，富含膳食纤维" }
   ],
   "DISHES": [
     { "title": "雪梨山药西兰花瘦肉粥", "uses": ["梨", "山药", "西兰花", "猪肉", "大米粥"], "mealTime": "morning", "egg": false },
@@ -394,7 +410,7 @@ const EMBED = {
     { "title": "西蓝花鳕鱼米粉", "uses": ["西兰花", "鳕鱼", "婴儿米粉"], "mealTime": "afternoon", "egg": false },
     { "title": "菠菜鸡肉碎碎面", "uses": ["菠菜", "鸡肉", "软面条"], "mealTime": "afternoon", "egg": false },
     { "title": "白菜三文鱼粥", "uses": ["白菜", "三文鱼", "大米粥"], "mealTime": "afternoon", "egg": false },
-    { "title": "西兰花鸡胸肉面", "uses": ["西兰花", "鸡肉", "软面条"], "mealTime": "afternoon", "egg": false },
+    { "title": "西兰花鸡肉面", "uses": ["西兰花", "鸡肉", "软面条"], "mealTime": "afternoon", "egg": false },
     { "title": "胡萝卜鳕鱼粥", "uses": ["胡萝卜", "鳕鱼", "大米粥"], "mealTime": "afternoon", "egg": false },
     { "title": "番茄鱼肉碎面", "uses": ["番茄", "三文鱼", "软面条"], "mealTime": "afternoon", "egg": false },
     { "title": "豆腐小白菜面", "uses": ["豆腐", "白菜", "软面条"], "mealTime": "afternoon", "egg": false },
@@ -424,50 +440,6 @@ const EMBED = {
     { "title": "香蕉块", "uses": ["香蕉"], "type": "snack", "cat": "芭蕉科", "note": "熟香蕉切大块，软糯好抓" },
     { "title": "软奶酪条", "uses": ["奶酪"], "type": "snack", "cat": "乳制品", "note": "选无盐软奶酪切条，高钙手指食物" }
   ],
-  "NEW_FOODS": [
-    { "name": "婴儿米粉", "type": "staple", "cat": "谷物", "introAge": 6, "note": "铁强化第一口辅食，由稀到稠" },
-    { "name": "大米粥", "type": "staple", "cat": "谷物", "introAge": 6, "note": "最不易过敏的初尝主食" },
-    { "name": "西兰花", "type": "veg", "cat": "十字花科", "introAge": 6, "note": "富含维C，焯水去农残" },
-    { "name": "胡萝卜", "type": "veg", "cat": "根茎", "introAge": 6, "note": "胡萝卜素护眼，油炒更易吸收" },
-    { "name": "苹果", "type": "snack", "cat": "蔷薇科", "introAge": 6, "note": "蒸熟刮泥，低敏好消化" },
-    { "name": "香蕉", "type": "snack", "cat": "芭蕉科", "introAge": 6, "note": "天然甜，补钾，直接压泥" },
-    { "name": "南瓜", "type": "staple", "cat": "瓜茄", "introAge": 6, "note": "天然甜，宝宝接受度高" },
-    { "name": "土豆", "type": "staple", "cat": "薯类", "introAge": 6, "note": "蒸熟压泥，温和好消化" },
-    { "name": "菠菜", "type": "veg", "cat": "绿叶菜", "introAge": 7, "note": "焯水去草酸，补铁" },
-    { "name": "鸡胸肉", "type": "meat", "cat": "禽肉", "introAge": 7, "note": "去皮去脂剁碎，白肉首选" },
-    { "name": "猪肉", "type": "meat", "cat": "畜肉", "introAge": 7, "note": "选瘦肉部位，补铁" },
-    { "name": "牛油果", "type": "snack", "cat": "樟科", "introAge": 7, "note": "健康脂肪，压泥顺滑" },
-    { "name": "红薯", "type": "staple", "cat": "薯类", "introAge": 7, "note": "适量，蒸熟压泥" },
-    { "name": "山药", "type": "staple", "cat": "薯类", "introAge": 7, "note": "健脾，蒸泥" },
-    { "name": "梨", "type": "snack", "cat": "蔷薇科", "introAge": 7, "note": "润燥，蒸熟刮泥" },
-    { "name": "小米粥", "type": "staple", "cat": "谷物", "introAge": 7, "note": "温和养胃的杂粮" },
-    { "name": "软面条", "type": "staple", "cat": "谷物", "introAge": 7, "note": "掰短煮烂，锻炼咀嚼" },
-    { "name": "牛肉", "type": "meat", "cat": "畜肉", "introAge": 8, "note": "富铁，补铁主力" },
-    { "name": "鳕鱼", "type": "meat", "cat": "鱼类", "introAge": 8, "note": "低汞，肉质细嫩" },
-    { "name": "三文鱼", "type": "meat", "cat": "鱼类", "introAge": 8, "note": "富含DHA，蒸熟去刺" },
-    { "name": "豆腐", "type": "meat", "cat": "豆制品", "introAge": 8, "note": "嫩豆腐，植物蛋白" },
-    { "name": "豌豆", "type": "veg", "cat": "豆科", "introAge": 8, "note": "煮熟压泥，注意颗粒防噎" },
-    { "name": "番茄", "type": "veg", "cat": "瓜茄", "introAge": 8, "note": "去皮去籽，酸甜开胃" },
-    { "name": "西葫芦", "type": "veg", "cat": "瓜茄", "introAge": 8, "note": "软嫩少籽，易接受" },
-    { "name": "酸奶", "type": "snack", "cat": "乳制品", "introAge": 8, "note": "无糖原味，补益生菌" },
-    { "name": "蓝莓", "type": "snack", "cat": "莓果", "introAge": 8, "note": "抗氧化，对半切防噎" },
-    { "name": "蛋黄", "type": "meat", "cat": "蛋类", "introAge": 9, "note": "从1/4个起，补铁补卵磷脂" },
-    { "name": "猪肝", "type": "meat", "cat": "内脏", "introAge": 9, "note": "每周1–2次，补铁补维A" },
-    { "name": "燕麦粥", "type": "staple", "cat": "谷物", "introAge": 9, "note": "无糖原味燕麦，高纤维" },
-    { "name": "奶酪", "type": "snack", "cat": "乳制品", "introAge": 9, "note": "无盐软奶酪，高钙" },
-    { "name": "白菜", "type": "veg", "cat": "十字花科", "introAge": 9, "note": "清甜易消化" },
-    { "name": "菜花", "type": "veg", "cat": "十字花科", "introAge": 9, "note": "与西兰花同科，换着吃" },
-    { "name": "河虾", "type": "meat", "cat": "河鲜", "introAge": 10, "note": "去壳去虾线剁泥，观察过敏" },
-    { "name": "芦笋", "type": "veg", "cat": "天门冬科", "introAge": 10, "note": "嫩尖焯熟，膳食纤维丰富" },
-    { "name": "莲藕", "type": "veg", "cat": "睡莲科", "introAge": 10, "note": "蒸熟压泥，清甜脆嫩" },
-    { "name": "玉米", "type": "staple", "cat": "禾本科", "introAge": 10, "note": "取玉米粒压泥，注意颗粒" },
-    { "name": "香菇", "type": "veg", "cat": "菌菇", "introAge": 10, "note": "焯熟剁碎，提鲜增免疫" },
-    { "name": "芹菜", "type": "veg", "cat": "伞形科", "introAge": 10, "note": "嫩叶部分焯熟，气味独特" },
-    { "name": "冬瓜", "type": "veg", "cat": "葫芦科", "introAge": 10, "note": "清淡利尿，煮汤去燥" },
-    { "name": "火龙果", "type": "snack", "cat": "仙人掌科", "introAge": 10, "note": "软熟果肉，富含膳食纤维" },
-    { "name": "整蛋", "type": "meat", "cat": "蛋类", "introAge": 12, "note": "蛋清满1岁再引入，从熟全蛋少量试" },
-      { "name": "带壳虾", "type": "meat", "cat": "甲壳", "introAge": 12, "note": "带壳海鲜满1岁，密切观察过敏" }
-    ],
     "CONFLICTS": [
       {
         "a": ["菠菜"],
@@ -484,7 +456,7 @@ let DISHES        = EMBED.DISHES.slice();
 let SNACK_DISHES  = EMBED.SNACK_DISHES.slice();
 let EGG_FINGER    = EMBED.EGG_FINGER;
 let FINGER_SNACKS = EMBED.FINGER_SNACKS.slice();
-let NEW_FOODS     = EMBED.NEW_FOODS.slice();
+let NEW_FOODS     = BASE_FOODS.slice();
 let CONFLICTS     = EMBED.CONFLICTS.slice();
 
 const TYPE_LABEL = {staple:'主食', meat:'肉/蛋白', veg:'菜', snack:'加餐'};
@@ -537,7 +509,7 @@ function setSyncStatus(msg, ok){
 }
 function renderAll(){
   updateAgeBadge();
-  renderInput(); renderLib(); renderToday(); renderRecommend(); renderFinger();
+  renderInput(); renderLib(); renderToday(); renderRecommend();
 }
 async function pushCloud(){
   if(!cloudReady()) return;
@@ -629,41 +601,58 @@ function safeFoods(){ return allFoods().filter(f=>isSafe(f.name)); }
 function getFood(name){ return allFoods().find(f=>f.name===name); }
 
 /* ============ 录入页渲染 ============ */
-function renderInput(){
-  const groups = {};
-  allFoods().forEach(f=>{ (groups[f.cat] = groups[f.cat] || []).push(f); });
-  const order = Object.keys(groups);
-  let html = '';
-  order.forEach(cat=>{
-    const foods = groups[cat];
-    html += `<div class="cat-group"><div class="cat-title">${cat}<small>${foods.length} 种</small></div><div class="food-list">`;
-    foods.forEach(f=>{
-      const t = isTested(f.name), c = isCovered(f.name);
-      const cls = t ? 'tested' : (c ? 'cover' : 'untouched');
-      let badge = t ? '<span class="pill tested">已排敏</span>'
-                 : (c ? '<span class="pill cover">同类已覆盖</span>'
-                 : '<span class="pill" style="background:#F3F3F3;color:#BBB">未排敏</span>');
-      html += `<div class="food ${cls}" data-name="${f.name}">
-        <div class="name">${f.name}<span class="check">${t?'✅':(c?'🔵':'➕')}</span></div>
-        <div class="sub"><span class="pill ${f.type}">${TYPE_LABEL[f.type]}</span>${badge}</div>
-      </div>`;
-    });
-    html += `</div></div>`;
-  });
-  document.getElementById('foodGroups').innerHTML = html;
-  document.querySelectorAll('.food').forEach(el=> el.addEventListener('click', ()=>toggleFood(el.dataset.name)));
+function renderTestedChips(){
+  const el = document.getElementById('testedChips');
+  if(!el) return;
+  const tf = allFoods().filter(f=>isTested(f.name));
+  if(!tf.length){ el.innerHTML = `<span style="color:var(--muted);font-size:13px">暂无，点击上方食物开始记录</span>`; return; }
+  el.innerHTML = tf.map(f=>`<span class="lib-chip t" data-del="${f.name}" style="cursor:pointer">${f.name} ✕</span>`).join('');
+  el.querySelectorAll('[data-del]').forEach(b=> b.addEventListener('click', ()=> delFood(b.dataset.del)));
 }
-
-function toggleFood(name){
-  if(isTested(name)){ tested = tested.filter(n=>n!==name); }
-  else { tested.push(name); }
-  saveJSON(STORE_TESTED, tested);
-  syncPush();
-  const f = allFoods().find(x=>x.name===name);
-  if(f){
-    const covered = allFoods().filter(x=>x.cat===f.cat && x.name!==name);
-    if(!isTested(name)){ toast(`已取消「${name}」排敏` + (covered.length?`，同科属 ${covered.map(c=>c.name).join('、')} 失去覆盖`:'')); }
-    else { toast(`已排敏「${name}」` + (covered.length?`，自动覆盖同科属：${covered.map(c=>c.name).join('、')}`:'')); }
+function renderInput(){
+  const toTry = allFoods().filter(f=>!isSafe(f.name));
+  const byType = {staple:[], meat:[], veg:[], snack:[]};
+  toTry.forEach(f=>{ if(byType[f.type]) byType[f.type].push(f); });
+  const typeNames = {staple:'🍚 主食类', meat:'🍗 肉/蛋类', veg:'🥬 蔬菜类', snack:'🍎 加餐类'};
+  let html = '';
+  if(!toTry.length){
+    html = `<div class="empty"><div class="big">🎉</div>太棒了，当前所有食材都已排敏！如想引入更多，去「推荐」看后续月龄食物；或在下方撤销。</div>`;
+  } else {
+    ['staple','meat','veg','snack'].forEach(type=>{
+      const list = byType[type];
+      if(!list.length) return;
+      html += `<div class="cat-group"><div class="cat-title">${typeNames[type]}<small>${list.length} 种待引入</small></div><div class="food-list">`;
+      list.forEach(f=>{
+        html += `<div class="food untouched" data-add="${f.name}">
+          <div class="name">${f.name}<span class="check">➕</span></div>
+          <div class="sub"><span class="pill ${f.type}">${TYPE_LABEL[f.type]}</span>${f.note?`<span style="color:var(--muted);font-size:11px">${f.note}</span>`:''}</div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+  }
+  const fg = document.getElementById('foodGroups');
+  if(fg){
+    fg.innerHTML = html;
+    fg.querySelectorAll('[data-add]').forEach(b=> b.addEventListener('click', ()=> addFood(b.dataset.add)));
+  }
+  renderTestedChips();
+}
+function addFood(name){
+  if(!isTested(name)){
+    tested.push(name);
+    saveJSON(STORE_TESTED, tested);
+    syncPush();
+    toast(`已排敏「${name}」`);
+  }
+  renderInput(); renderLib();
+}
+function delFood(name){
+  if(isTested(name)){
+    tested = tested.filter(n=>n!==name);
+    saveJSON(STORE_TESTED, tested);
+    syncPush();
+    toast(`已撤销「${name}」排敏`);
   }
   renderInput(); renderLib();
 }
@@ -759,6 +748,8 @@ function updateAgeBadge(){
 function renderProfile(age){
   const sch = getSchedule(age);
   document.getElementById('ageShow').textContent = (age==null?'未设置':age+' 月龄');
+  const ms = document.getElementById('mealShow');
+  if(ms) ms.textContent = (age==null?'—':(sch.meals+' 顿'+(sch.snack?(' +'+sch.snack+' 加餐'):'')));
   document.getElementById('schDesc').textContent = sch.desc + (age==null?'（未设置生日，暂按 9 月龄示例展示）':'');
 }
 
@@ -911,7 +902,6 @@ function renderToday(){
   const wk=['日','一','二','三','四','五','六'][d.getDay()];
   document.getElementById('todayDate').textContent = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 星期${wk}`;
   document.getElementById('todayMenu').innerHTML = planHTML(buildDayPlan(age));
-  renderFinger();
 }
 document.getElementById('regenBtn').addEventListener('click', renderToday);
 document.getElementById('weekBtn').addEventListener('click', ()=>{
@@ -1069,16 +1059,6 @@ function snackItemHTML(item){
   }
   return '';
 }
-function renderFinger(){
-  const fs = FINGER_SNACKS.filter(s=> s.uses.every(isSafe));
-  let h='';
-  if(fs.length){
-    fs.forEach(s=> h+=snackItemHTML({finger:s}));
-  } else {
-    h=`<div class="empty"><div class="big">✋</div>暂无可用手指食物，去「排敏」补些蔬菜/水果/薯类吧。</div>`;
-  }
-  document.getElementById('fingerList').innerHTML = h;
-}
 
 /* ============ 联网数据加载 ============ */
 function hostOf(u){ try{ return new URL(u).hostname; }catch(e){ return u; } }
@@ -1093,7 +1073,6 @@ async function loadData(){
     if(j && Array.isArray(j.SNACK_DISHES))    SNACK_DISHES  = j.SNACK_DISHES;
     if(j && j.EGG_FINGER)                     EGG_FINGER    = j.EGG_FINGER;
     if(j && Array.isArray(j.FINGER_SNACKS))   FINGER_SNACKS = j.FINGER_SNACKS;
-    if(j && Array.isArray(j.NEW_FOODS))       NEW_FOODS     = j.NEW_FOODS;
     if(j && Array.isArray(j.CONFLICTS))        CONFLICTS     = j.CONFLICTS;
     dataSourceLabel = (DATA_URL==='./data.json') ? '内置菜谱（可离线）' : ('已联网 · '+hostOf(DATA_URL));
   }catch(e){
@@ -1107,14 +1086,18 @@ document.getElementById('saveUrl').addEventListener('click', ()=>{
   DATA_URL = v || './data.json';
   localStorage.setItem(STORE_DATAURL, DATA_URL);
   toast('已开始加载新菜谱源…');
-  loadData().then(()=>{ renderInput(); renderLib(); renderRecommend(); renderFinger(); renderToday(); });
+  loadData().then(()=>{ renderInput(); renderLib(); renderRecommend(); renderToday(); });
 });
 document.getElementById('resetUrl').addEventListener('click', ()=>{
   DATA_URL='./data.json';
   localStorage.setItem(STORE_DATAURL, DATA_URL);
   document.getElementById('dataUrl').value='';
   toast('已恢复内置菜谱');
-  loadData().then(()=>{ renderInput(); renderLib(); renderRecommend(); renderFinger(); renderToday(); });
+  loadData().then(()=>{ renderInput(); renderLib(); renderRecommend(); renderToday(); });
+});
+document.getElementById('checkUpdate').addEventListener('click', ()=>{
+  toast('正在检查菜谱更新…');
+  loadData().then(()=>{ renderInput(); renderLib(); renderRecommend(); renderToday(); toast('已刷新菜谱'); });
 });
 document.getElementById('saveSync').addEventListener('click', async ()=>{
   syncMode = document.getElementById('syncEnabled').checked ? 'cloud' : 'local';
@@ -1169,7 +1152,7 @@ document.getElementById('resetDemo').addEventListener('click', ()=>{
     custom = [];
     saveJSON(STORE_TESTED, tested); saveJSON(STORE_CUSTOM, custom);
     syncPush();
-    renderInput(); renderLib(); if(currentTab==='rec')renderRecommend(); if(currentTab==='menu')renderFinger(); toast('已载入示例数据');
+    renderInput(); renderLib(); if(currentTab==='rec')renderRecommend(); toast('已载入示例数据');
   }
 });
 document.getElementById('clearAll').addEventListener('click', ()=>{
@@ -1177,7 +1160,7 @@ document.getElementById('clearAll').addEventListener('click', ()=>{
     tested = []; custom = [];
     saveJSON(STORE_TESTED, tested); saveJSON(STORE_CUSTOM, custom);
     syncPush();
-    renderInput(); renderLib(); if(currentTab==='rec')renderRecommend(); if(currentTab==='menu')renderFinger(); toast('已清空');
+    renderInput(); renderLib(); if(currentTab==='rec')renderRecommend(); toast('已清空');
   }
 });
 
@@ -1194,7 +1177,6 @@ async function boot(){
   renderLib();
   renderToday();
   renderRecommend();
-  renderFinger();
   initSyncUI();
   if(cloudReady()){ startPoll(); try{ await pullCloud(true); }catch(e){} }
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
