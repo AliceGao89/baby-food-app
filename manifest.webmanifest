@@ -1,0 +1,23 @@
+{
+  "name": "宝宝辅食工作台",
+  "short_name": "宝宝辅食台",
+  "description": "记录已排敏辅食，智能生成9月龄每日辅食菜单",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF6F0",
+  "theme_color": "#FF9A76",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
