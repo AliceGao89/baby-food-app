@@ -241,6 +241,21 @@
         <p class="foot-note">把菜谱/食材维护成一个 <b>data.json</b> 并托管到可公开访问的网址（如 GitHub Pages / 对象存储），粘贴到这里即可联网随时更新，无需改代码。</p>
       </div>
       <div class="card">
+        <h2>👨‍👩‍👧 家人共享（多人协同）</h2>
+        <p class="hint">开启后，三位家人共用同一份「排敏库 + 宝宝生日 + 自定义食物」：谁添加了排敏食品，其他人打开就能看到。需先在 <b>supabase.com</b> 免费注册，建好数据表（已生成 <b>supabase_schema.sql</b>），并把项目 URL 与 anon key 填在下面。</p>
+        <label style="font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:10px"><input type="checkbox" id="syncEnabled" style="width:auto" /> 启用家人共享（云端同步）</label>
+        <input id="familyCode" placeholder="家庭码，如 BABY2026（三家共用同一码）" style="margin-bottom:10px" />
+        <input id="sbUrl" placeholder="Supabase 项目 URL，如 https://xxxx.supabase.co" style="margin-bottom:10px" />
+        <input id="sbKey" type="password" placeholder="Supabase anon public key" style="margin-bottom:10px" />
+        <label style="font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:10px"><input type="checkbox" id="autoSync" style="width:auto" checked /> 自动同步（每 20 秒拉取家人更新）</label>
+        <div class="data-status" id="syncStatus" style="margin-bottom:10px">未启用</div>
+        <div class="btn row">
+          <button class="btn small" id="saveSync" style="flex:1">保存共享设置</button>
+          <button class="btn ghost small" id="syncNow" style="flex:1">立即同步</button>
+        </div>
+        <p class="foot-note" style="text-align:left">🔒 安全说明：家庭码就是这家人共享数据的"钥匙"，请只发给家人、不要外泄；anon key 是公开密钥（已随网页下发），真正的权限由家庭码控制。若担心，可在 Supabase 后台随时吊销或重建表。</p>
+      </div>
+      <div class="card">
         <div class="btn row">
           <button class="btn ghost" id="resetDemo" style="flex:1">重置示例数据</button>
           <button class="btn" id="clearAll" style="flex:1;background:#E57373">清空全部</button>
@@ -490,6 +505,109 @@ let birthday = localStorage.getItem(STORE_BIRTHDAY) || '';
 let DATA_URL = localStorage.getItem(STORE_DATAURL) || './data.json';
 let dataSourceLabel = '内置菜谱';
 
+/* ============ 家人共享 / 云端同步（Supabase，可选） ============ */
+const STORE_FAMILY    = 'babyfood_family_v1';
+const STORE_SB_URL    = 'babyfood_sburl_v1';
+const STORE_SB_KEY    = 'babyfood_sbkey_v1';
+const STORE_SYNC_MODE = 'babyfood_syncmode_v1';
+const STORE_AUTO      = 'babyfood_auto_v1';
+const STORE_DEVICE    = 'babyfood_device_v1';
+
+function lsGet(k){ return localStorage.getItem(k) || ''; }
+function lsSet(k,v){ if(v===undefined||v===null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+
+let familyCode = lsGet(STORE_FAMILY);
+let sbUrl       = lsGet(STORE_SB_URL);
+let sbKey       = lsGet(STORE_SB_KEY);
+let syncMode    = lsGet(STORE_SYNC_MODE) || 'local';
+let autoSync    = lsGet(STORE_AUTO) === '1';
+let deviceId    = lsGet(STORE_DEVICE) || (()=>{ const id='d'+Math.random().toString(36).slice(2,10); lsSet(STORE_DEVICE, id); return id; })();
+let lastPushAt  = 0;
+
+function cloudReady(){ return syncMode==='cloud' && !!familyCode && !!sbUrl && !!sbKey; }
+function sbBase(){ return (sbUrl||'').replace(/\/+$/,'') + '/rest/v1/family_state'; }
+function sbHeaders(extra){
+  const h = { 'apikey': sbKey, 'Authorization': 'Bearer '+sbKey, 'Content-Type':'application/json' };
+  if(extra) Object.assign(h, extra);
+  return h;
+}
+function setSyncStatus(msg, ok){
+  const el=document.getElementById('syncStatus');
+  if(el) el.innerHTML = `<span style="color:${ok===false?'#B23A2E':(ok?'#2E7D4F':'#9A6B00')}">${msg}</span>`;
+}
+function renderAll(){
+  updateAgeBadge();
+  renderInput(); renderLib(); renderToday(); renderRecommend(); renderFinger();
+}
+async function pushCloud(){
+  if(!cloudReady()) return;
+  const doc = {
+    family_code: familyCode,
+    data: { tested: tested.slice(), custom: custom.slice(), birthday: birthday },
+    updated_at: new Date().toISOString(),
+    updated_by: deviceId
+  };
+  lastPushAt = Date.now();
+  try{
+    const res = await fetch(sbBase(), {
+      method:'POST',
+      headers: sbHeaders({ 'Prefer':'resolution=merge-duplicates, return=minimal' }),
+      body: JSON.stringify(doc)
+    });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    setSyncStatus('☁️ 已同步到云端（家庭码：'+familyCode+'）', true);
+  }catch(e){
+    setSyncStatus('⚠️ 推送云端失败：'+e.message+'（本机已保存，稍后重试）', false);
+  }
+}
+function syncPush(){ if(cloudReady()) pushCloud(); }
+async function pullCloud(force){
+  if(!cloudReady()) return false;
+  try{
+    const res = await fetch(sbBase()+'?family_code=eq.'+encodeURIComponent(familyCode)+'&select=family_code,data,updated_at,updated_by', { headers: sbHeaders(), cache:'no-store' });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const rows = await res.json();
+    if(!rows || !rows.length){ await pushCloud(); return false; }
+    const row = rows[0];
+    const data = row.data || {};
+    const newTested = Array.from(new Set(tested.concat(data.tested||[])));
+    const cmap = {}; custom.concat(data.custom||[]).forEach(f=>{ if(f&&f.name) cmap[f.name]=f; });
+    const newCustom = Object.values(cmap);
+    const before = JSON.stringify({t:tested, c:custom, b:birthday});
+    tested = newTested; custom = newCustom;
+    if(data.birthday && (force || new Date(row.updated_at).getTime() >= lastPushAt)) birthday = data.birthday;
+    const after = JSON.stringify({t:tested, c:custom, b:birthday});
+    if(after !== before){
+      saveJSON(STORE_TESTED, tested); saveJSON(STORE_CUSTOM, custom);
+      if(birthday) localStorage.setItem(STORE_BIRTHDAY, birthday);
+      lastPushAt = Math.max(lastPushAt, new Date(row.updated_at).getTime() || 0);
+      renderAll();
+      setSyncStatus('☁️ 已合并家人数据（家庭码：'+familyCode+'）', true);
+      return true;
+    }
+    return false;
+  }catch(e){
+    setSyncStatus('⚠️ 拉取云端失败：'+e.message, false);
+    return false;
+  }
+}
+let pollTimer=null, pulling=false;
+async function syncPoll(){
+  if(!cloudReady() || pulling) return;
+  pulling=true;
+  try{ await pullCloud(false); } finally { pulling=false; }
+}
+function startPoll(){ stopPoll(); if(cloudReady() && autoSync) pollTimer=setInterval(syncPoll, 20000); }
+function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } }
+function initSyncUI(){
+  const en=document.getElementById('syncEnabled'); if(en) en.checked=(syncMode==='cloud');
+  const fc=document.getElementById('familyCode'); if(fc) fc.value=familyCode;
+  const u=document.getElementById('sbUrl'); if(u) u.value=sbUrl;
+  const k=document.getElementById('sbKey'); if(k) k.value=sbKey;
+  const au=document.getElementById('autoSync'); if(au) au.checked=autoSync;
+  setSyncStatus(cloudReady()?('☁️ 已启用，家庭码：'+familyCode):'未启用（仅本机）', cloudReady());
+}
+
 const DEMO_TESTED = ['西兰花','鸡肉','鳕鱼','牛肉','大米粥','土豆','胡萝卜','菠菜','蛋黄','苹果','南瓜','酸奶','香蕉','蓝莓','猪肝','豆腐'];
 
 function allFoods(){ return BASE_FOODS.concat(custom); }
@@ -540,6 +658,7 @@ function toggleFood(name){
   if(isTested(name)){ tested = tested.filter(n=>n!==name); }
   else { tested.push(name); }
   saveJSON(STORE_TESTED, tested);
+  syncPush();
   const f = allFoods().find(x=>x.name===name);
   if(f){
     const covered = allFoods().filter(x=>x.cat===f.cat && x.name!==name);
@@ -558,6 +677,7 @@ document.getElementById('addBtn').addEventListener('click', ()=>{
   if(allFoods().some(f=>f.name===name)){ toast('该食物已在列表中'); return; }
   custom.push({name, type, cat, note:'自定义', custom:true});
   saveJSON(STORE_CUSTOM, custom);
+  syncPush();
   document.getElementById('newName').value='';
   document.getElementById('newCat').value='';
   toast(`已添加「${name}」(${TYPE_LABEL[type]}·${cat})`);
@@ -625,6 +745,7 @@ function setupBirthday(id){
   el.addEventListener('change', e=>{
     birthday=e.target.value;
     localStorage.setItem(STORE_BIRTHDAY, birthday);
+    syncPush();
     updateAgeBadge();
     if(currentTab==='menu') renderProfile(ageMonths(birthday));
     if(currentTab==='menu') renderToday();
@@ -663,17 +784,21 @@ function buildDayPlan(age){
       let cand = pool.filter(d=>!d.egg && !usedTitles.has(d.title));
       if(cand.length===0) cand = pool.filter(d=>!d.egg);
       if(cand.length===0) cand = pool;
-      const dish = rnd(cand);
-      usedTitles.add(dish.title);
-      meals.push({label:labels[i]||'上午辅食', dish, finger:EGG_FINGER});
-      continue;
+      if(cand.length){
+        const dish = rnd(cand);
+        usedTitles.add(dish.title);
+        meals.push({label:labels[i]||'上午辅食', dish, finger:EGG_FINGER});
+        continue;
+      }
     }
     if(i===0 && eggSafe){ const ep=pool.filter(d=>d.egg); if(ep.length) pool=ep; }
     let cand = pool.filter(d=>!usedTitles.has(d.title));
     if(cand.length===0) cand = pool;
-    const dish = rnd(cand);
-    usedTitles.add(dish.title);
-    meals.push({label:labels[i]||('辅食'+(i+1)), dish});
+    if(cand.length){
+      const dish = rnd(cand);
+      usedTitles.add(dish.title);
+      meals.push({label:labels[i]||('辅食'+(i+1)), dish});
+    }
   }
   const snacks=[]; const snackDishes = SNACK_DISHES.filter(snackAvailable);
   const safeSnacks = safeFoods().filter(f=>f.type==='snack');
@@ -825,11 +950,13 @@ function buildWeek(){
         else { pool=anyD.length?anyD:morning.concat(afternoon); key='n'; }
         if(j===0 && eggSafe && Math.random()<0.5){
           let c=pool.filter(d=>!d.egg && d.title!==last[key]); if(!c.length)c=pool.filter(d=>!d.egg); if(!c.length)c=pool;
-          const d=rnd(c); last[key]=d.title;
-          d.uses.forEach(n=>dayFoods.add(n));
-          dayFoods.add('蛋黄');
-          parts.push(`<span><b>${labels[j]||'辅食'}:</b> ${d.title} <i class="finger-note">+ 蛋黄手指食物</i></span>`);
-          continue;
+          if(c.length){
+            const d=rnd(c); last[key]=d.title;
+            d.uses.forEach(n=>dayFoods.add(n));
+            dayFoods.add('蛋黄');
+            parts.push(`<span><b>${labels[j]||'辅食'}:</b> ${d.title} <i class="finger-note">+ 蛋黄手指食物</i></span>`);
+            continue;
+          }
         }
         if(j===0 && eggSafe){ const ep=pool.filter(d=>d.egg); if(ep.length)pool=ep; }
         const d=pick(pool,key);
@@ -858,6 +985,7 @@ function addRecommended(f){
     }
     saveJSON(STORE_TESTED, tested);
     saveJSON(STORE_CUSTOM, custom);
+    syncPush();
   }
   toast(`已加入排敏：「${f.name}」`);
   renderInput(); renderLib(); renderRecommend();
@@ -988,6 +1116,27 @@ document.getElementById('resetUrl').addEventListener('click', ()=>{
   toast('已恢复内置菜谱');
   loadData().then(()=>{ renderInput(); renderLib(); renderRecommend(); renderFinger(); renderToday(); });
 });
+document.getElementById('saveSync').addEventListener('click', async ()=>{
+  syncMode = document.getElementById('syncEnabled').checked ? 'cloud' : 'local';
+  familyCode = document.getElementById('familyCode').value.trim();
+  sbUrl = document.getElementById('sbUrl').value.trim();
+  sbKey = document.getElementById('sbKey').value.trim();
+  autoSync = document.getElementById('autoSync').checked;
+  lsSet(STORE_SYNC_MODE, syncMode); lsSet(STORE_FAMILY, familyCode); lsSet(STORE_SB_URL, sbUrl); lsSet(STORE_SB_KEY, sbKey); lsSet(STORE_AUTO, autoSync?'1':'');
+  if(syncMode==='cloud' && (!familyCode||!sbUrl||!sbKey)){
+    setSyncStatus('请填写家庭码、Supabase URL 和 anon key', false);
+    syncMode='local'; lsSet(STORE_SYNC_MODE,'local');
+  }
+  toast('共享设置已保存');
+  startPoll();
+  if(cloudReady()){ await pullCloud(true); } else { stopPoll(); setSyncStatus('未启用或信息不全，仅本机使用', true); }
+});
+document.getElementById('syncNow').addEventListener('click', async ()=>{
+  if(!cloudReady()){ setSyncStatus('请先在上方保存共享设置（启用并填全）', false); return; }
+  await pullCloud(true);
+  await pushCloud();
+  toast('已同步');
+});
 
 /* ============ Tab 切换 ============ */
 let currentTab = 'input';
@@ -1019,6 +1168,7 @@ document.getElementById('resetDemo').addEventListener('click', ()=>{
     tested = DEMO_TESTED.slice();
     custom = [];
     saveJSON(STORE_TESTED, tested); saveJSON(STORE_CUSTOM, custom);
+    syncPush();
     renderInput(); renderLib(); if(currentTab==='rec')renderRecommend(); if(currentTab==='menu')renderFinger(); toast('已载入示例数据');
   }
 });
@@ -1026,6 +1176,7 @@ document.getElementById('clearAll').addEventListener('click', ()=>{
   if(confirm('确定清空所有已排敏记录和自定义食物吗？')){
     tested = []; custom = [];
     saveJSON(STORE_TESTED, tested); saveJSON(STORE_CUSTOM, custom);
+    syncPush();
     renderInput(); renderLib(); if(currentTab==='rec')renderRecommend(); if(currentTab==='menu')renderFinger(); toast('已清空');
   }
 });
@@ -1044,6 +1195,8 @@ async function boot(){
   renderToday();
   renderRecommend();
   renderFinger();
+  initSyncUI();
+  if(cloudReady()){ startPoll(); try{ await pullCloud(true); }catch(e){} }
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
 }
 boot();
